@@ -46,11 +46,11 @@ public sealed class Sitala1Scenario(Sitala1Scenario.Installed installed)
                 Directory.CreateDirectory(settings);
                 File.WriteAllText(
                     Path.Combine(settings, "Sitala.settings"),
-                    """
+                    $"""
                     <?xml version="1.0" encoding="UTF-8"?>
 
                     <PROPERTIES>
-                      <VALUE name="viewedMessages" val="7,8"/>
+                      <VALUE name="viewedMessages" val="{string.Join(',', Enumerable.Range(1, 99))}"/>
                       <VALUE name="lastUpdateDialog_yabridge-host.exe" val="4102444800000"/>
                     </PROPERTIES>
                     """);
