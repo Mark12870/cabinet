@@ -183,6 +183,11 @@ jobs:
       - name: Update and sign the repo
         if: steps.mirror.outputs.deploy == 'true'
         run: |
+          debug="runtime/${APP_ID}.Debug/x86_64/stable"
+          if ostree --repo=_site/repo rev-parse "${debug}" >/dev/null 2>&1; then
+            ostree --repo=_site/repo prune --refs-only --depth=0 --only-branch="${debug}"
+          fi
+
           for ref in $(ostree --repo=_site/repo refs); do
             c="$(ostree --repo=_site/repo rev-parse "${ref}")"
             [ -f "_site/repo/objects/${c:0:2}/${c:2}.commitmeta" ] && continue

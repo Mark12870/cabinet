@@ -445,6 +445,16 @@ public class WorkflowTests
         Assert.Equal(2, publish.Count(line => line == "path: published-repo"));
     }
 
+    [Fact]
+    public void ThePublishedRepoKeepsOnlyTheNewestDebugSymbolsToStayUnderThePagesLimit()
+    {
+        var publish = Publish.Select(line => line.Trim()).ToList();
+        var debugPruned = publish.IndexOf("ostree --repo=_site/repo prune --refs-only --depth=0 --only-branch=\"${debug}\"");
+
+        Assert.Equal("debug=\"runtime/${APP_ID}.Debug/x86_64/stable\"", publish[debugPruned - 2]);
+        Assert.True(debugPruned < publish.FindIndex(line => line.Contains("flatpak build-update-repo", StringComparison.Ordinal)));
+    }
+
     [Theory]
     [InlineData(".github/workflows/ci.yml")]
     [InlineData(".github/workflows/catalogue-candidate.yml")]
