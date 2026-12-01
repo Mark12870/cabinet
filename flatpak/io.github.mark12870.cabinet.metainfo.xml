@@ -46,6 +46,18 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.50.4" date="2026-12-01">
+      <description>
+        <p>Update catalogue plugins</p>
+        <ul>
+          <li>Install Decent Sampler 1.45.0 from the updated catalogue</li>
+          <li>Install DSEQ3 3.9.17 from the updated catalogue</li>
+          <li>Install ISOL8 2.9.5 from the updated catalogue</li>
+          <li>Install sTiltV2 2.3.15 from the updated catalogue</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.50.3" date="2026-11-30">
       <description>
         <p>Update Decent Sampler</p>

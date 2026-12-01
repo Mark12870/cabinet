@@ -3,7 +3,7 @@ Kind: windows
 Category: Effect
 Summary: Dynamic EQ acting on every FFT bin
 Developer: TBProAudio
-Version: 3.9.16
+Version: 3.9.17
 Licence: Commercial
 Licensing:
   Until it is activated with a licence key, the plugin mutes the audio briefly
@@ -11,8 +11,8 @@ Licensing:
 Formats: VST3, VST2
 Homepage: https://www.tbproaudio.de/products/dseq
 Source: download
-Url: https://www.tbproaudio.de/assets/content/download/DSEQ3_Installer_WIN_3916.zip
-Sha256: 49deeaec4890c2189fd681d29a88e7be6692f11880345f43846b480b597218d0
+Url: https://www.tbproaudio.de/assets/content/download/DSEQ3_Installer_WIN_3917.zip
+Sha256: b85b099ec68f3ed444af7dd53ef227d0795cd43ce20664851cf3f516f8cae58e
 Script: tbproaudio.sh
 Description:
   Works in the frequency domain, triggering a dynamic equaliser for each
