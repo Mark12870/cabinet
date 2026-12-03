@@ -46,6 +46,16 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.50.5" date="2026-12-03">
+      <description>
+        <p>Update catalogue plugins</p>
+        <ul>
+          <li>Install Sitala 2 2.1.3 from the updated catalogue</li>
+          <li>Install sTiltV2 2.4.0 from the updated catalogue</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.50.4" date="2026-12-01">
       <description>
         <p>Update catalogue plugins</p>

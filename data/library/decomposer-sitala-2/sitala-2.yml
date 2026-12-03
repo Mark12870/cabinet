@@ -3,7 +3,7 @@ Kind: windows
 Category: Drums
 Summary: Drum sampler with pitch snapping
 Developer: Decomposer
-Version: 2.1.2
+Version: 2.1.3
 Licence: Commercial
 Licensing:
   Sitala 2 needs a $20 licence from Decomposer. Without one it opens an
@@ -11,8 +11,8 @@ Licensing:
 Formats: VST3
 Homepage: https://decomposer.de/sitala/
 Source: download
-Url: https://decomposer.de/releases/Sitala-2.1.2-Setup.msi
-Sha256: f1796338012757582d88f1d21a4aca8542b8d8b44c69d6251b4fb18eccb05f37
+Url: https://decomposer.de/releases/Sitala-2.1.3-Setup.msi
+Sha256: c35e4d57c3ec9631b585c77de85d85a30fe788f408224bc44117cb2be1b1a1da
 Script: sitala.sh
 Description:
   The paid successor to Sitala 1, with its pads in a 4×4 grid, tuning that
