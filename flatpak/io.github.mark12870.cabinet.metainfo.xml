@@ -46,6 +46,15 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.50.7" date="2026-12-06">
+      <description>
+        <p>Fix Mastering the Mix plugins closing on load</p>
+        <ul>
+          <li>Mastering the Mix plugins no longer close with an OpenMP error when a DAW loads them; existing installs are offered a prefix update</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.50.6" date="2026-12-04">
       <description>
         <p>Update Decent Sampler</p>
