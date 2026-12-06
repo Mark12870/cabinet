@@ -325,7 +325,7 @@ collect() {
         [ -e "$kept" ] && cp -r "$kept" "$destination/$(basename "$kept")"
     done
 
-    find "$ROOT/tmp" -maxdepth 1 -name '*.log' -exec cp {} "$destination/" \;
+    [ -d "$ROOT/tmp" ] && find "$ROOT/tmp" -maxdepth 1 -name '*.log' -exec cp {} "$destination/" \;
     du -sh "$destination" >&2
 }
 

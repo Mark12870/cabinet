@@ -152,7 +152,7 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           run="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          ask() { curl -sS -H "Authorization: Bearer ${TOKEN}" "$1"; }
+          ask() { curl -sSf --retry 5 --retry-all-errors -H "Authorization: Bearer ${TOKEN}" "$1"; }
 
           for _ in $(seq 1 120); do
             if ask "${run}/artifacts?name=repo" | jq -e '.total_count > 0' >/dev/null; then
@@ -160,10 +160,10 @@ jobs:
             fi
 
             verdict="$(ask "${run}/jobs" |
-              jq -r '[.jobs[] | select(.name == "build / build") | .conclusion // "running"][0] // "missing"')"
+              jq -r '[.jobs[]? | select(.name == "build / build") | .conclusion // "running"][0] // "missing"')"
 
             case "${verdict}" in
-              running|success) ;;
+              running|success|"") ;;
               *) echo "::error::the build job ${verdict}; there is no artifact to test"; exit 1 ;;
             esac
 
