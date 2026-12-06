@@ -380,6 +380,13 @@ internal sealed partial class LibraryPage
                 ? $"Windows plugin in {prefix}"
                 : "Linux plugin");
 
+            if (new Library(layout, runner).HoldsPrefixAlone(entry))
+            {
+                var plugins = Ui.RowButton(Icons.Vst, $"Plugins installed through {entry.Id}");
+                plugins.OnClicked += (_, _) => Ui.Guard(() => ShowPlugins(entry));
+                row.AddSuffix(plugins);
+            }
+
             var remove = Ui.RowButton(Icons.Delete, $"Remove {entry.Id}");
             remove.OnClicked += (_, _) => Ui.Guard(() => ConfirmRemove(entry));
             row.AddSuffix(remove);

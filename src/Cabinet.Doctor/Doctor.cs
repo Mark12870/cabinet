@@ -91,36 +91,75 @@ public sealed partial class Doctor(Layout layout, IProcessRunner runner)
     {
         var library = new Library(layout, runner);
         var names = Names(library);
-        var unfinished = library.Unfinished()
-            .Select(left => left.Prefix is { } prefix
-                ? $"{names(left.Id)} in {prefix}"
-                : names(left.Id))
-            .ToList();
+        var shipped = Shipped(library);
+        var (current, retired) = Split(library.Unfinished(), left => shipped.Contains(left.Id));
 
-        if (unfinished.Count > 0)
+        if (current.Count > 0)
         {
             yield return new Check("unfinished installs", Status.Warn,
-                $"{string.Join(", ", unfinished)} stopped part-way through installing. "
-                + "Installing it again finishes it and clears what the first try left.");
+                $"{string.Join(", ", current.Select(left => Where(names(left.Id), left.Prefix)))} "
+                + "stopped part-way through installing. Installing it again finishes it and "
+                + "clears what the first try left.");
+        }
+
+        foreach (var (id, prefix) in retired)
+        {
+            yield return new Check("unfinished installs", Status.Warn,
+                $"{Where(id, prefix)} stopped part-way through installing and is no longer in "
+                + "this build's catalogue, so it cannot be installed again. "
+                + Leftovers(library, id, prefix));
         }
     }
+
+    private string Leftovers(Library library, string id, string? prefix) =>
+        prefix is null
+            ? $"Deleting {layout.NativePath(id)} and {layout.NativeInstalling(id)} clears what it left."
+            : library.Sharing(prefix, id) is { Count: > 0 } others
+                ? $"{prefix} also holds {string.Join(" and ", others)}, so what it left stays "
+                  + "there unless the prefix goes."
+                : $"Deleting prefix {prefix} clears what it left.";
 
     private IEnumerable<Check> LeftOpen()
     {
         var library = new Library(layout, runner);
         var names = Names(library);
-        var open = library.LeftOpen()
-            .Select(left => $"{names(left.Id)} in {left.Prefix}")
-            .ToList();
+        var shipped = Shipped(library);
+        var installed = library.Installed();
+        var (current, retired) = Split(
+            library.LeftOpen().Where(left => library.Recorded(left.Prefix).Contains(left.Id)).ToList(),
+            left => shipped.Contains(left.Id));
 
-        if (open.Count > 0)
+        if (current.Count > 0)
         {
             yield return new Check("apps left open", Status.Warn,
-                $"Cabinet stopped while {string.Join(", ", open)} was open, so what it installed "
-                + "may not be bridged. Open it and close it again, and Cabinet finishes what it "
-                + "does when an app closes.");
+                $"Cabinet stopped while "
+                + $"{string.Join(", ", current.Select(left => Where(names(left.Id), left.Prefix)))} "
+                + "was open, so what it installed may not be bridged. Open it and close it "
+                + "again, and Cabinet finishes what it does when an app closes.");
+        }
+
+        if (retired.Count > 0)
+        {
+            yield return new Check("apps left open", Status.Warn,
+                $"Cabinet stopped while "
+                + $"{string.Join(", ", retired.Select(left => Where(left.Id, left.Prefix)))} "
+                + "was open, and it is no longer in this build's catalogue, so it cannot be "
+                + "opened again. Bridge what is installed again to reach what it installed; "
+                + "removing it from the Library clears this.");
         }
     }
+
+    private static HashSet<string> Shipped(Library library) =>
+        library.Entries().Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
+
+    private static (List<T> Kept, List<T> Gone) Split<T>(IEnumerable<T> items, Func<T, bool> keep)
+    {
+        var all = items.ToList();
+        return (all.Where(keep).ToList(), all.Where(item => !keep(item)).ToList());
+    }
+
+    private static string Where(string name, string? prefix) =>
+        prefix is null ? name : $"{name} in {prefix}";
 
     private IEnumerable<Check> PartialDxvk()
     {

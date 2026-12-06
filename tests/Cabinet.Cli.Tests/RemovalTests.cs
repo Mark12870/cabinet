@@ -29,6 +29,54 @@ public sealed class RemovalTests : IDisposable
     }
 
     [Fact]
+    public void AnEntryTheCatalogueNoLongerListsAsksOnlyWhetherToDeleteItsPrefix()
+    {
+        cli.Prefix("old", "gone");
+
+        var outcome = cli.Answer("n\n", "library", "remove", "gone");
+
+        Assert.Equal(3, outcome.Exit);
+        Assert.Equal(
+            "gone is no longer in the catalogue, so Cabinet cannot tell what its own uninstaller "
+            + "would leave behind, and it goes only with prefix 'old'.\n"
+            + "Delete 'old' and everything in it? [y/N] Left alone.\n",
+            outcome.Error);
+        Assert.True(Directory.Exists(cli.Layout.PrefixPath("old")));
+    }
+
+    [Fact]
+    public void ThePluginsOfAnEntryTheCatalogueNoLongerListsCanStillBeListed()
+    {
+        cli.Prefix("old", "gone");
+
+        var outcome = cli.Run("library", "plugins", "gone");
+
+        Assert.Equal((0, "gone has installed no plugins yet.\n"), (outcome.Exit, outcome.Out));
+    }
+
+    [Fact]
+    public void APluginsListOfAnEntryTheCatalogueNoLongerListsIsRefusedInASharedPrefix()
+    {
+        cli.Prefix("old", "gone", "other");
+
+        var outcome = cli.Run("library", "plugins", "gone");
+
+        Assert.Equal(4, outcome.Exit);
+        Assert.Contains("no plugin 'gone' in the library", outcome.Error);
+    }
+
+    [Fact]
+    public void APluginsListOfANativeEntryTheCatalogueNoLongerListsIsRefused()
+    {
+        Directory.CreateDirectory(cli.Layout.NativePath("gone"));
+
+        var outcome = cli.Run("library", "plugins", "gone");
+
+        Assert.Equal(4, outcome.Exit);
+        Assert.Contains("no plugin 'gone' in the library", outcome.Error);
+    }
+
+    [Fact]
     public void AManagerNamesThePluginsThatGoWithItsPrefix()
     {
         var where = Installed(Manager, "thing", "other");

@@ -372,6 +372,99 @@ public sealed class DoctorTests : IDisposable
         Assert.Contains("already owned by something else", check.Detail);
     }
 
+    [Fact]
+    public void AnAppLeftOpenThatTheCatalogueNoLongerListsIsNotSentBackToOpenIt()
+    {
+        Directory.CreateDirectory(Path.Combine(Layout.PrefixPath("old"), "dosdevices"));
+        File.WriteAllText(Layout.PrefixPluginsFile("old"), "gone\n");
+        File.WriteAllText(Layout.PrefixOpen("old", "gone"), "1");
+
+        var check = Checks().Single(found => found.Name == "apps left open");
+
+        Assert.Contains("gone in old was open, and it is no longer in this build's catalogue", check.Detail);
+        Assert.DoesNotContain("Open it and close it again", check.Detail);
+    }
+
+    [Fact]
+    public void AnAppLeftOpenIsForgottenOnceItIsNoLongerInstalled()
+    {
+        Directory.CreateDirectory(Path.Combine(Layout.PrefixPath("old"), "dosdevices"));
+        File.WriteAllText(Layout.PrefixPluginsFile("old"), "other\n");
+        File.WriteAllText(Layout.PrefixOpen("old", "gone"), "1");
+
+        Assert.DoesNotContain(Checks(), found => found.Name == "apps left open");
+    }
+
+    [Fact]
+    public void AnUnfinishedInstallTheCatalogueNoLongerListsPointsAtItsPrefix()
+    {
+        Directory.CreateDirectory(Path.Combine(Layout.PrefixPath("old"), "dosdevices"));
+        File.WriteAllText(Layout.PrefixInstalling("old"), "gone\tcreated");
+
+        var check = Checks().Single(found => found.Name == "unfinished installs");
+
+        Assert.Contains("gone in old stopped part-way through installing and is no longer", check.Detail);
+        Assert.Contains("Deleting prefix old clears what it left.", check.Detail);
+    }
+
+    [Fact]
+    public void AnUnfinishedInstallTheCatalogueNoLongerListsLeavesASharedPrefixStanding()
+    {
+        Directory.CreateDirectory(Path.Combine(Layout.PrefixPath("old"), "dosdevices"));
+        File.WriteAllText(Layout.PrefixPluginsFile("old"), "other\n");
+        File.WriteAllText(Layout.PrefixInstalling("old"), "gone\tcreated");
+
+        var check = Checks().Single(found => found.Name == "unfinished installs");
+
+        Assert.Contains("old also holds other, so what it left stays there unless the prefix goes.", check.Detail);
+    }
+
+    [Fact]
+    public void AnUnfinishedNativeInstallTheCatalogueNoLongerListsNamesItsDirectory()
+    {
+        Directory.CreateDirectory(Layout.NativeDir);
+        File.WriteAllText(Layout.NativeInstalling("gone"), "1");
+
+        var check = Checks().Single(found => found.Name == "unfinished installs");
+
+        Assert.Contains($"Deleting {Layout.NativePath("gone")} and {Layout.NativeInstalling("gone")} clears what it left.", check.Detail);
+    }
+
+    [Fact]
+    public void AnAppLeftOpenInAPrefixItNoLongerLivesInIsForgotten()
+    {
+        Directory.CreateDirectory(Path.Combine(Layout.PrefixPath("old"), "dosdevices"));
+        Directory.CreateDirectory(Path.Combine(Layout.PrefixPath("new"), "dosdevices"));
+        File.WriteAllText(Layout.PrefixPluginsFile("new"), "gone\n");
+        File.WriteAllText(Layout.PrefixOpen("old", "gone"), "1");
+
+        Assert.DoesNotContain(Checks(), found => found.Name == "apps left open");
+    }
+
+    [Fact]
+    public void AnUnfinishedUpdateTheCatalogueNoLongerListsPointsAtItsOwnPrefix()
+    {
+        Directory.CreateDirectory(Path.Combine(Layout.PrefixPath("old"), "dosdevices"));
+        File.WriteAllText(Layout.PrefixPluginsFile("old"), "gone\n");
+        File.WriteAllText(Layout.PrefixInstalling("old"), "gone\tupdate");
+
+        var check = Checks().Single(found => found.Name == "unfinished installs");
+
+        Assert.Contains("Deleting prefix old clears what it left.", check.Detail);
+    }
+
+    [Fact]
+    public void AnAppLeftOpenInOneOfTwoPrefixesThatRecordItIsReported()
+    {
+        Directory.CreateDirectory(Path.Combine(Layout.PrefixPath("a"), "dosdevices"));
+        Directory.CreateDirectory(Path.Combine(Layout.PrefixPath("b"), "dosdevices"));
+        File.WriteAllText(Layout.PrefixPluginsFile("a"), "gone\n");
+        File.WriteAllText(Layout.PrefixPluginsFile("b"), "gone\n");
+        File.WriteAllText(Layout.PrefixOpen("a", "gone"), "1");
+
+        Assert.Contains(Checks(), found => found.Name == "apps left open" && found.Detail.Contains("gone in a"));
+    }
+
     private readonly string root = TestRoot.Create("doctor");
 
     private Layout Layout =>

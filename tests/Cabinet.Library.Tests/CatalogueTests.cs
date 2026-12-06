@@ -210,28 +210,11 @@ public class CatalogueTests
     }
 
     [Fact]
-    public void TheIzotopePrefixHasArialForTheLogInPageAndSendsNoAnalyticsThatHoldVinylOpen()
-    {
-        var entry = Shipped.Single(entry => entry.Id == "izotope-product-portal");
-
-        Assert.Contains("corefonts", entry.Config.Winetricks);
-        Assert.Equal("dword:0", entry.Config.Registry[@"HKCU\Software\iZotope\EnableAnalytics"]);
-    }
-
-    [Fact]
     public void SpitfireAudioStaysOnTheRunnerWhoseSignInTakesItsPassword()
     {
         var entry = Shipped.Single(entry => entry.Id == "spitfire-audio");
 
         Assert.Equal("d2d1-dcomp-11.0-777", entry.Config.Runner);
-    }
-
-    [Fact]
-    public void TheIzotopePrefixDrawsTrashsWebView2Editor()
-    {
-        var entry = Shipped.Single(entry => entry.Id == "izotope-product-portal");
-
-        Assert.True(entry.WebView2);
     }
 
     [Fact]

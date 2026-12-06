@@ -70,8 +70,10 @@ internal sealed class PluginsDialog(
         Ui.Confirm(
             window,
             $"Remove {plugin.Name}?",
-            $"{plugin.Name} leaves your DAW and its files leave {manager.Name}'s prefix. "
-            + $"{manager.Name} can install it again.",
+            $"{plugin.Name} leaves your DAW and its files leave {manager.Name}'s prefix."
+            + (new Library(layout, runner).Ships(manager.Id)
+                ? $" {manager.Name} can install it again."
+                : ""),
             "Remove",
             () => operations.Run(
                 $"Removing {plugin.Name}",

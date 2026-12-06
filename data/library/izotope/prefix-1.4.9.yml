@@ -1,7 +1,0 @@
-Revision: 5
-Runner: d2d1-dcomp-11.0-887-p4
-WebView2: true
-Sync: fsync
-Winetricks: corefonts
-Registry:
-  HKCU\Software\iZotope\EnableAnalytics=dword:0

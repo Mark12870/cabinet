@@ -61,6 +61,11 @@ public sealed partial class Library(Layout layout, IProcessRunner runner)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(developer => developer, StringComparer.OrdinalIgnoreCase)];
 
+    public bool Ships(string id) => Entries().Any(entry => entry.Id == id);
+
+    public bool HoldsPrefixAlone(LibraryEntry entry) =>
+        entry.Kind == PluginKind.Windows && Recorded(entry.Prefix).All(id => id == entry.Id);
+
     public LibraryEntry Find(string id) =>
         Entries().FirstOrDefault(entry => entry.Id == id)
         ?? throw new KeyNotFoundException($"no plugin '{id}' in the library");

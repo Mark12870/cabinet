@@ -50,6 +50,22 @@ internal sealed partial class LibraryPage
             return;
         }
 
+        if (removal.Kind == RemovalKind.Retired)
+        {
+            var plugins = new Library(layout, runner).PluginsOf(entry).Select(plugin => plugin.Name).ToList();
+            Ui.Confirm(
+                window,
+                $"Delete “{where}”?",
+                $"{entry.Name} is no longer in the catalogue, so Cabinet cannot tell what its own "
+                + "uninstaller would leave behind: it goes only with its prefix, and its Wine, "
+                + "its registry and its settings go together."
+                + (plugins.Count > 0 ? $" {string.Join(" and ", plugins)} in it go too." : ""),
+                "Delete Prefix",
+                () => Take(removal),
+                Adw.ResponseAppearance.Destructive);
+            return;
+        }
+
         if (removal.Kind == RemovalKind.KeepsPrefix)
         {
             Ui.Confirm(

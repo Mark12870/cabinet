@@ -64,6 +64,20 @@ public partial class LibraryTests
                 [Prefixes.JoinMode, "cmd", "/c", @"C:\Thing\unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART"]));
     }
 
+    [Fact]
+    public void APluginRemovedThroughAnEntryTheCatalogueNoLongerListsPromisesNoReinstall()
+    {
+        var layout = Layout();
+        var entry = Manager();
+        Recorded(layout, entry);
+        File.WriteAllText(Path.Combine(PluginDir(layout, entry, "VST3"), "Thing.vst3"), "");
+        var said = new List<string>();
+
+        new Library(layout, new RecordingRunner()).RemovePlugin(entry, "Thing", said.Add);
+
+        Assert.Equal("Thing is gone from your DAW.", said[^1]);
+    }
+
     private static string PluginDir(Layout layout, LibraryEntry entry, string format) =>
         Directory.CreateDirectory(
             layout.PrefixPluginDirs(entry.Prefix).First(directory => Path.GetFileName(directory) == format)).FullName;

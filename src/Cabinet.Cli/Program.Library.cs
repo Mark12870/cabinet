@@ -452,6 +452,7 @@ internal static partial class Program
         {
             RemovalKind.Native => RemoveNative(library, removal),
             RemovalKind.TakesPrefix => RemoveManager(library, removal),
+            RemovalKind.Retired => RemoveRetired(library, removal),
             _ => RemoveWindows(library, removal),
         };
     }
@@ -517,7 +518,7 @@ internal static partial class Program
     private static int ListPlugins(Layout layout, IProcessRunner runner, string id)
     {
         var library = new Library(layout, runner);
-        var manager = Manager(library, id);
+        var manager = Holder(library, id);
         var plugins = library.PluginsOf(manager);
 
         if (plugins.Count == 0)
@@ -536,7 +537,7 @@ internal static partial class Program
     private static int RemovePlugin(Layout layout, IProcessRunner runner, string id, string name)
     {
         var library = new Library(layout, runner);
-        library.RemovePlugin(Manager(library, id), name, Console.WriteLine);
+        library.RemovePlugin(Holder(library, id), name, Console.WriteLine);
         return Exit.Ok;
     }
 
@@ -548,6 +549,10 @@ internal static partial class Program
             ? entry
             : throw new InvalidOperationException($"{entry.Name} is a plugin — your DAW opens it, not Cabinet");
     }
+
+    private static LibraryEntry Holder(Library library, string id) =>
+        library.Retired().FirstOrDefault(entry => entry.Id == id && library.HoldsPrefixAlone(entry))
+        ?? Manager(library, id);
 
     private static int OpenFromLibrary(Layout layout, IProcessRunner runner, string link)
     {
@@ -596,6 +601,29 @@ internal static partial class Program
         library.Remove(removal, takePrefix: true, onOutput: Console.WriteLine);
         return Exit.Ok;
     }
+
+    private static int RemoveRetired(Library library, Removal removal)
+    {
+        var (entry, prefix) = (removal.Entry, removal.Prefix);
+
+        Console.Error.WriteLine(
+            $"{entry.Name} is no longer in the catalogue, so Cabinet cannot tell what its own "
+            + $"uninstaller would leave behind, and it goes only with prefix '{prefix}'."
+            + Plugins(library.PluginsOf(entry)));
+
+        if (!Confirmed($"Delete '{prefix}' and everything in it? [y/N] "))
+        {
+            return LeftAlone();
+        }
+
+        library.Remove(removal, takePrefix: true, onOutput: Console.WriteLine);
+        return Exit.Ok;
+    }
+
+    private static string Plugins(IReadOnlyList<ManagerPlugin> plugins) =>
+        plugins.Count == 0
+            ? ""
+            : $" {string.Join(" and ", plugins.Select(plugin => plugin.Name))} in it go too.";
 
     private static int RemoveWindows(Library library, Removal removal)
     {

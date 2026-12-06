@@ -62,6 +62,7 @@ public partial class LibraryTests
     [Fact]
     public void TheOnlyPluginInAPrefixOffersToTakeThePrefixToo()
     {
+        Catalogue(("thing", "Name: Thing\nKind: windows\nSource: byo\n"));
         var layout = Layout();
         var entry = LibraryEntry.Parse("thing", "Name: Thing\nKind: windows\nSource: byo\n");
         Directory.CreateDirectory(layout.PrefixPath(entry.Prefix));
@@ -577,7 +578,8 @@ public partial class LibraryTests
 
         var removal = library.RemovalOf(library.Removable("gone"));
 
-        Assert.Equal((RemovalKind.PluginOrPrefix, "old"), (removal.Kind, removal.Prefix));
+        Assert.Equal((RemovalKind.Retired, "old"), (removal.Kind, removal.Prefix));
+        Assert.Throws<InvalidOperationException>(() => library.Remove(removal));
 
         library.Remove(removal, takePrefix: true);
 

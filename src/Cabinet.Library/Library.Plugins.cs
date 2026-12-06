@@ -54,7 +54,9 @@ public sealed partial class Library
         }
 
         Bridge(prefixes, onOutput);
-        onOutput?.Invoke($"{name} is gone from your DAW; {manager.Name} can install it again.");
+        onOutput?.Invoke(Ships(manager.Id)
+            ? $"{name} is gone from your DAW; {manager.Name} can install it again."
+            : $"{name} is gone from your DAW.");
     }
 
     public static string Format(string bundle) =>

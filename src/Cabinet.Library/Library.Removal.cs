@@ -6,6 +6,7 @@ public enum RemovalKind
     TakesPrefix,
     PluginOrPrefix,
     KeepsPrefix,
+    Retired,
 }
 
 public sealed record Removal(
@@ -92,7 +93,8 @@ public sealed partial class Library
             entry,
             entry.Manager ? RemovalKind.TakesPrefix
             : sharing.Count > 0 ? RemovalKind.KeepsPrefix
-            : RemovalKind.PluginOrPrefix,
+            : Ships(entry.Id) ? RemovalKind.PluginOrPrefix
+            : RemovalKind.Retired,
             where,
             sharing);
     }
@@ -121,6 +123,9 @@ public sealed partial class Library
             case RemovalKind.Native:
                 RemoveNative(entry, onOutput);
                 return;
+            case RemovalKind.Retired when !takePrefix:
+                throw new InvalidOperationException(
+                    $"{entry.Name} is no longer in the catalogue, so it goes only with its prefix");
             case RemovalKind.TakesPrefix when !takePrefix:
                 throw new InvalidOperationException(
                     $"{entry.Name}'s own uninstaller leaves everything it downloaded behind, so "

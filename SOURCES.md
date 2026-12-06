@@ -71,7 +71,6 @@ notices are in `data/library/klevgrand/klevgrand-helper-runtime.txt`; the archiv
 | roland-cloud-manager | Roland's product page, `roland.com/global/products/rc_roland_cloud_manager/`, `static.roland.com/assets/images/products/gallery/rc_roland_cloud_manager_01_all_legendary_gal.jpg` — the app's Legendary grid, from its macOS build; its icon is the app's own 256px music note out of `Roland Cloud Manager.exe` in the pinned installer, near-black, recoloured white |
 | pianoteq | the interface snapshot Modartt ship inside the Pianoteq 9.2.5 VST3 bundle, `Pianoteq 9.vst3/Contents/Resources/Snapshots/565354507439717069616E6F74657120_snapshot.png`; its icon is the pedals and keyboard cropped out of it |
 | cymatics-hub | Cymatics' official Hub download page, `cymatics.fm/pages/cymatics-hub-download-1`, `Capture2.jpg`; its icon is the 256px app icon shipped in the installer |
-| izotope-product-portal | captured here, from Product Portal 1.4.9's Trials tab in an isolated prefix; its icon is the 256px app icon in `iZotope Product Portal.exe` |
 | minimal-audio-hub | captured here, from Minimal Hub 1.1.11 in an isolated prefix; its icon uses the vendor's signet below |
 | inmusic-software-center | captured here, from inMusic Software Center 1.40.0's welcome screen in an isolated prefix; its icon is the 256px app icon its package names, `imb-si01.s3.amazonaws.com/SI04/Icon/imc-v3-icon.ico` |
 | mtm-installer-manager | captured here, from Installer Manager 1.0.22 at its first-run licence agreement in an isolated prefix; its icon is the 256px app icon in `Installer Manager.exe` |
@@ -93,7 +92,6 @@ notices are in `data/library/klevgrand/klevgrand-helper-runtime.txt`; the archiv
 | --- | --- |
 | neural-dsp | the white Neural DSP signet embedded in the official `neuraldsp.com/downloads` page |
 | uvi | UVI's official site header, the white UVI mark at `uvi.net/uvi-portal` |
-| izotope | the iZotope mark in `izotope.com/cdn/shop/files/iZotope-logo-mobile.svg`, recoloured white for contrast |
 | waves | Waves Central's bundled `res/images/logo/light/waves-logo.svg`, recoloured white for contrast |
 | novation | Novation's official white wordmark, `cdn11.bigcommerce.com/s-itgb7ssiy1/images/stencil/original/novation_logo_web_1746028470__81805.original.png` |
 | celemony | Celemony's official wordmark, `celemony.com/WebObjects/CMSApp.woa/Contents/WebServerResources/img/celemony_logo.png`, recoloured white for contrast |

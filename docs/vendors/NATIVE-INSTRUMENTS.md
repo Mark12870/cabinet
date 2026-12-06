@@ -86,7 +86,12 @@ release changes things.
   needs; Kontakt 8, Komplete Kontrol, Raum and Native Access itself all drew without it.
 - **iZotope plugins need `wine-d2d1-dcomp-11.0-887-p4` here too.** On 11.0-777, Ozone Imager 2 and
   Ozone 12 Equalizer from Native Access opened black editors; on 887-p2 both drew, answered input,
-  rendered and closed. `EnableAnalytics=0` is set for the reason `IZOTOPE.md` gives.
+  rendered and closed.
+- **`EnableAnalytics=0` under `HKCU\Software\iZotope` keeps iZotope plugins from hanging on
+  removal.** Once its knobs have moved, Vinyl sends queued usage events on teardown and waits for
+  every one; Wine's winhttp hands a freed request handle out again while a completion for the old
+  request is still on its way, so one request never finishes and the host never exits. With the
+  value off, four knob-dragging probes in a row closed cleanly where every earlier one hung.
 - **The first click on a freshly opened Kontakt editor only focuses it.**
 - A "What's new in 8.13.1" overlay covers the browser on the first licensed load; its ✕ is at
   (727, 231) in the 1010×647 editor.
