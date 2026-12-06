@@ -53,7 +53,7 @@ cleanup() {
 trap cleanup EXIT
 
 if [ -z "$(window)" ]; then
-  flatpak run --env=GDK_BACKEND=x11 "$APP" >/dev/null 2>&1 &
+  flatpak run ${CABINET_GUI_APP_PATH:+--app-path="$CABINET_GUI_APP_PATH"} --env=GDK_BACKEND=x11 "$APP" >/dev/null 2>&1 &
   started=yes
 fi
 

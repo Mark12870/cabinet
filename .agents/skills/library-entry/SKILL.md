@@ -1,6 +1,6 @@
 ---
 name: library-entry
-description: Add a plugin to Cabinet's bundled Library catalogue. Use when adding a VST, CLAP, LV2, or other catalogue entry under `data/library`.
+description: Add a plugin to Cabinet's bundled Library catalogue, or retire one. Use when adding a VST, CLAP, LV2, or other catalogue entry under `data/library`, or when a vendor withdraws one.
 ---
 
 # Adding a plugin to the Library
@@ -174,6 +174,13 @@ hand-over.
 **10. Install it.** Build the Flatpak and install it to the host as `build-and-test` describes.
 
 ## For these cases
+
+### A withdrawn entry
+
+Delete the entry's files, its scenario and its references; nothing migrates. Cabinet already
+turns an install whose id the catalogue lost into a retired entry (`Library.Retired`): its
+plugins keep working, the Library lists it under "No longer in the catalogue", `doctor` warns,
+it can be removed, and it can never be installed again.
 
 ### An account-gated download
 

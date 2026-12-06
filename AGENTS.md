@@ -125,7 +125,7 @@ change touches, together with `--parallel collections`.
 
 - `data/library/<vendor>/` contains that vendor's `.yml` entries, optional shared `.sh` installer, and artwork; the
   manifest installs the directory to `/app/share/cabinet/library/<vendor>/`. Entry IDs are global. Keep artwork
-  provenance in `SOURCES.md`. Load `library-entry` to add or change an entry.
+  provenance in `SOURCES.md`. Load `library-entry` to add, change or retire an entry.
 - A vendor directory that holds any `.md` stays in the tree and under test, the manifest's install loop leaves it out of
   the build, and the `.md` says why. `CatalogueTests` guards the pairing.
 - When a runner is pinned or updated, move every prefix that works on it to the newest runner, bumping
@@ -137,7 +137,7 @@ change touches, together with `--parallel collections`.
 - Write the guard, not the paragraph: `CatalogueTests`, `ManifestTests`, and `ShimParityTests`
   guard catalogue, sandbox permissions, and the Core/shim contract. Add a test for a tree invariant instead of
   documenting it only in prose. Put user-actionable failures in `doctor`, shared by the CLI and GUI, and report only
-  facts true of the current machine.
+  facts true of the current machine; a test follows each check's advice and sees the check clear.
 
 ## Releases
 
@@ -170,8 +170,8 @@ Use whatever agents the harness offers for these roles; the names in brackets ar
   focused investigation, when a fix or verification fails, or after two substantially different attempts fail.
   Escalate rather than repeat speculative fixes; ask the user instead when only they hold the missing fact,
   observation or decision.
-- **Reviewer** (`code-reviewer`, `general-purpose`), exactly once, after a code change is implemented, tested and
-  fixed, immediately before the final response. Apply a suggestion of its that changes runtime behaviour only
+- **Reviewer** (`code-reviewer`, `general-purpose`), after a code change is implemented, tested and fixed,
+  immediately before the final response, and once more on the fixes to its findings. Apply a suggestion of its that changes runtime behaviour only
   with a runtime check of its own.
 
 Run independent subagent tasks in parallel, the reviewer excepted.

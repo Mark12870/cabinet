@@ -68,6 +68,9 @@ description: Test or diagnose Cabinet catalogue entries at runtime through an is
 
 ## Reference
 
+- `scripts/runtime-cabinet.sh <scenario> <args…>` runs the isolated Cabinet inside a scenario home a run kept with
+  `CABINET_RUNTIME_KEEP_HOMES=1`, with its `HOME`, XDG paths and grants; `CABINET_RUNTIME_DISPLAY` shows its GUI.
+  It refuses a home that does not exist, so it never reaches the host's Cabinet data.
 - A DAW in a test copies `ScenarioHarness.RenderAsTake`'s launch: it forwards `CABINET_RUNTIME_ROOT` and
   `FLATPAK_USER_DIR`, without which the shim cannot reach the prefix and the plugin silently fails to load,
   and its private bus starts only Flatpak's session helper.
