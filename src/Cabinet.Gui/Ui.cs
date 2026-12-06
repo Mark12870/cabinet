@@ -6,7 +6,19 @@ internal static class Ui
 {
     private static Action<Exception>? errorHandler;
 
+    private const string Style =
+        ".tag { background-color: alpha(currentColor, 0.08); border-radius: 9999px; }"
+        + ".boxed-list, .card { box-shadow: none; }";
+
     public static void SetErrorHandler(Action<Exception> handler) => errorHandler = handler;
+
+    public static void LoadStyle()
+    {
+        var provider = Gtk.CssProvider.New();
+        provider.LoadFromString(Style);
+        Gtk.StyleContext.AddProviderForDisplay(
+            Gdk.Display.GetDefault()!, provider, Gtk.Constants.STYLE_PROVIDER_PRIORITY_APPLICATION);
+    }
 
     public static void Guard(Action action)
     {
@@ -100,6 +112,7 @@ internal static class Ui
     {
         var scrolled = Gtk.ScrolledWindow.New();
         scrolled.SetVexpand(true);
+        child.SetMarginEnd(Math.Max(child.GetMarginEnd(), 12));
         scrolled.SetChild(child);
         return scrolled;
     }
@@ -164,7 +177,7 @@ internal static class Ui
         }
 
         var tag = Gtk.Box.New(Gtk.Orientation.Horizontal, 0);
-        tag.AddCssClass("card");
+        tag.AddCssClass("tag");
         tag.SetValign(Gtk.Align.Center);
         tag.Append(label);
         return tag;

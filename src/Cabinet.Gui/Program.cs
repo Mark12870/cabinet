@@ -25,6 +25,7 @@ internal static class Program
 
             if (window is null)
             {
+                Ui.LoadStyle();
                 var layout = Layout.FromEnvironment();
                 Bootstrap.Ensure(layout);
                 window = new MainWindow(app, layout, new ProcessRunner());
