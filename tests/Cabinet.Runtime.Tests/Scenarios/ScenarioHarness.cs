@@ -39,6 +39,7 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
     public bool Prepare()
     {
         var reused = RuntimeTestEnvironment.ReusesScenarioHomes && File.Exists(InstalledMarker);
+        var earlierTry = SetAsideArtefacts();
         foreach (var stale in reused ? [Artefacts, Profiles] : new[] { root })
         {
             if (Directory.Exists(stale))
@@ -48,6 +49,11 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         }
 
         Directory.CreateDirectory(Artefacts);
+        if (earlierTry is not null)
+        {
+            Directory.Move(earlierTry, Path.Combine(Artefacts, "earlier"));
+        }
+
         Directory.CreateDirectory(Data);
         if (!reused)
         {
@@ -66,6 +72,29 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
             slot.ToString(CultureInfo.InvariantCulture));
         Directory.CreateDirectory(socket);
         return reused;
+    }
+
+    private string? SetAsideArtefacts()
+    {
+        if (!Directory.Exists(Artefacts))
+        {
+            return null;
+        }
+
+        var aside = $"{root}.earlier";
+        if (Directory.Exists(aside))
+        {
+            Directory.Delete(aside, recursive: true);
+        }
+
+        Directory.Move(Artefacts, aside);
+        var older = Path.Combine(aside, "earlier");
+        if (Directory.Exists(older))
+        {
+            Directory.Delete(older, recursive: true);
+        }
+
+        return aside;
     }
 
     public async Task Install(string download, Display display)

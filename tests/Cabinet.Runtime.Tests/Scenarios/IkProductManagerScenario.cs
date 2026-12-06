@@ -70,7 +70,7 @@ public sealed class IkProductManagerScenario(IkProductManagerScenario.Installed 
 
         private const string Authorisation = "133,244 215,262";
 
-        private const string Account = "381,0 690,45";
+        private const string Account = "275,0 690,45";
 
         private static readonly TimeSpan Opening = TimeSpan.FromMinutes(3);
 
@@ -96,7 +96,7 @@ public sealed class IkProductManagerScenario(IkProductManagerScenario.Installed 
 
             manager.Until(() => manager.Shows(window, SoftwarePage, SoftwareTab), window, "the Software list", Answering, Account);
             manager.Until(() => manager.Shows(window, ModoBass, ModoBassName), window, "MODO BASS 2 CS in the list", Answering, Account);
-            manager.Click(window, 753, 208);
+            manager.Click(window, 753, 241);
 
             var setup = manager.Window(Setup, Downloading);
             manager.Click(setup, 363, 339);

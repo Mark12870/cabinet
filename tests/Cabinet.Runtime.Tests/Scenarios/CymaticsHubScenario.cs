@@ -125,8 +125,8 @@ public sealed class CymaticsHubScenario(CymaticsHubScenario.Installed installed)
                 $"&state={Uri.EscapeDataString(state)}";
             using var browser = new Browser(evidence);
             browser.Go(url);
-            browser.Await(() => browser.Shows("input[type=email]"), Opening, "the Cymatics email page");
-            browser.Type("input[type=email]", credentials["EMAIL"]);
+            browser.Await(() => browser.Shows("input[autocomplete=email]"), Opening, "the Cymatics email page");
+            browser.Type("input[autocomplete=email]", credentials["EMAIL"]);
             browser.Press("Submit");
             browser.Await(
                 () => browser.Shows("input[autocomplete=one-time-code]"),

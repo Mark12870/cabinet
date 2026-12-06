@@ -7,6 +7,8 @@ public sealed class SpliceInstrumentScenario(SpliceInstrumentScenario.Installed 
 
     private const string Window = "Splice INSTRUMENT";
 
+    private const string LogInWithSplice = "729 631";
+
     private static readonly Dictionary<string, string> Bridges = new()
     {
         ["VST3"] = "Splice/Splice INSTRUMENT.vst3",
@@ -23,7 +25,7 @@ public sealed class SpliceInstrumentScenario(SpliceInstrumentScenario.Installed 
             $"{Id} declares {format}, which this scenario does not say how to find");
         var bridge = installed.Harness.Plugin(format, Bridges[format]);
 
-        var editor = installed.Harness.VerifyEditor(bridge, controlsAreParameters: false, still: 12);
+        var editor = installed.Harness.VerifyEditor(bridge, controlsAreParameters: false, press: LogInWithSplice, still: 12);
 
         Assert.True(
             editor.Wine != "none" && editor.Wine == editor.Told,
@@ -36,7 +38,7 @@ public sealed class SpliceInstrumentScenario(SpliceInstrumentScenario.Installed 
 
         private const string WelcomePage = References + "splice-welcome.png";
 
-        private const string WelcomeHeading = "514,380 817,400";
+        private const string WelcomeHeading = "420,335 910,385";
 
         private const string SignInPage = "https://auth.splice.com/activate";
 
@@ -74,7 +76,7 @@ public sealed class SpliceInstrumentScenario(SpliceInstrumentScenario.Installed 
 
                 if (manager.Shows(window, WelcomePage, WelcomeHeading))
                 {
-                    await Harness.SendText(display, Window, 665, 555, "");
+                    await Harness.SendText(display, Window, 729, 631, "");
                 }
 
                 await Task.Delay(TimeSpan.FromSeconds(1));
