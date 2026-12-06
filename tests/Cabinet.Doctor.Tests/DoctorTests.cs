@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Cabinet.Core;
 
 namespace Cabinet.Core.Tests;
@@ -463,6 +464,55 @@ public sealed class DoctorTests : IDisposable
         File.WriteAllText(Layout.PrefixOpen("a", "gone"), "1");
 
         Assert.Contains(Checks(), found => found.Name == "apps left open" && found.Detail.Contains("gone in a"));
+    }
+
+    [Fact]
+    public void AnUnfinishedNativeInstallTheCatalogueNoLongerListsClearsOnceItsLeftoversGo()
+    {
+        Directory.CreateDirectory(Layout.NativePath("gone"));
+        File.WriteAllText(Layout.NativeInstalling("gone"), "1");
+
+        Directory.Delete(Layout.NativePath("gone"));
+        File.Delete(Layout.NativeInstalling("gone"));
+
+        Assert.DoesNotContain(Checks(), found => found.Name == "unfinished installs");
+    }
+
+    [Fact]
+    public void AnUnfinishedInstallTheCatalogueNoLongerListsClearsOnceItsPrefixGoes()
+    {
+        Directory.CreateDirectory(Path.Combine(Layout.PrefixPath("old"), "dosdevices"));
+        File.WriteAllText(Layout.PrefixInstalling("old"), "gone\tcreated");
+
+        Directory.Delete(Layout.PrefixPath("old"), recursive: true);
+
+        Assert.DoesNotContain(Checks(), found => found.Name == "unfinished installs");
+    }
+
+    [Fact]
+    public void AnAppLeftOpenThatTheCatalogueNoLongerListsClearsOnceItIsRemoved()
+    {
+        Directory.CreateDirectory(Path.Combine(Layout.PrefixPath("old"), "dosdevices"));
+        File.WriteAllText(Layout.PrefixPluginsFile("old"), "gone\n");
+        File.WriteAllText(Layout.PrefixOpen("old", "gone"), "1");
+        var yabridge = Directory.CreateDirectory(Path.Combine(root, "yabridge")).FullName;
+        File.WriteAllText(Path.Combine(yabridge, "yabridgectl"), "");
+        var library = new Library(
+            new Layout(root, "/run/user/1000", Path.Combine(root, "data"), null, Path.Combine(root, "library"), yabridge),
+            new RecordingRunner());
+
+        library.Remove(library.RemovalOf(library.Removable("gone")), takePrefix: true);
+
+        Assert.DoesNotContain(Checks(), found => found.Name == "apps left open");
+    }
+
+    [Fact]
+    public void DoctorAdviceNamesNoPlaceOnlyTheGuiHas()
+    {
+        var text = Repo.Lines("src/Cabinet.Doctor/Doctor.cs")
+            .SelectMany(line => Regex.Matches(line, "\"[^\"]*\"").Select(match => match.Value));
+
+        Assert.DoesNotContain(text, literal => Regex.IsMatch(literal, @"\b(page|button|click|tab)s?\b"));
     }
 
     private readonly string root = TestRoot.Create("doctor");
