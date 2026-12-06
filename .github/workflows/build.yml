@@ -47,6 +47,7 @@ jobs:
       # /app/manifest.json records the runtime, SDK and Wine base commits, but not the SDK
       # extensions, and nothing records the container image, which is referenced by tag.
       - name: Record the build inputs
+        id: inputs
         run: |
           token="$(curl -sSf --retry 3 \
                    "https://ghcr.io/token?scope=repository:${CONTAINER_IMAGE}:pull" |
@@ -69,26 +70,30 @@ jobs:
             echo
             echo "</details>"
           } | tee -a "${GITHUB_STEP_SUMMARY}"
+          { echo "${digest}"; for ref in ${BUILD_REFS}; do flatpak info --show-commit "${ref}"; done; } |
+            sha256sum | cut -c1-16 | sed 's/^/refs=/' >> "${GITHUB_OUTPUT}"
 
-      # Keyed on what the modules before `cabinet` are built from, so yabridge's serial
-      # compile is reused until its version or a patch changes. An exact hit is not written
-      # back, which also keeps the entry from being evicted for disuse.
+      # Keyed on the build image, the inputs' commits and what the modules before `cabinet` are
+      # built from, so yabridge's serial compile is reused until one of them changes. An exact hit
+      # is not written back, which also keeps the entry from being evicted for disuse.
       - uses: actions/cache@v4
+        id: cache
         with:
           path: .flatpak-builder
           key: >-
-            flatpak-builder-${{ hashFiles('flatpak/io.github.mark12870.cabinet.yml', 'patches/yabridge/**',
+            flatpak-builder-${{ steps.inputs.outputs.refs }}-${{ hashFiles('flatpak/io.github.mark12870.cabinet.yml', 'patches/yabridge/**',
             'flatpak/nuget-sources.json', 'shim/Cargo.lock') }}
           restore-keys: flatpak-builder-
 
       - name: Build
         run: |
+          set -o pipefail
           flatpak-builder \
             --repo=repo \
             --force-clean \
             --disable-rofiles-fuse \
             --default-branch=stable \
-            build "flatpak/${APP_ID}.yml"
+            build "flatpak/${APP_ID}.yml" 2>&1 | tee build.log
 
       - name: Check the artifact
         run: scripts/check-artifact.sh build
@@ -106,3 +111,11 @@ jobs:
           path: repo.tar
           retention-days: 1
           compression-level: 0
+
+      - name: Check the cache still holds yabridge
+        if: steps.cache.outputs.cache-hit == 'true'
+        run: |
+          if grep -q '^Building module yabridge ' build.log; then
+            echo "::error::the cache key matched but yabridge was rebuilt, so the key misses an input"
+            exit 1
+          fi

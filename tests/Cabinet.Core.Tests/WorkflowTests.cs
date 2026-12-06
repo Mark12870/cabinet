@@ -11,6 +11,7 @@ public class WorkflowTests
     private static readonly string[] Publish = Repo.Lines(".github/workflows/publish.yml");
     private static readonly string[] Plugins = Repo.Lines(".github/workflows/plugins.yml");
     private static readonly string[] Fixtures = Repo.Lines(".github/workflows/fixtures.yml");
+    private static readonly string[] Build = Repo.Lines(".github/workflows/build.yml");
     private static readonly string Driver = Repo.Read("scripts/runtime-ci.sh");
     private static readonly string[] Redistributable = ["GPL-3.0", "LGPL-3.0"];
 
@@ -89,6 +90,17 @@ public class WorkflowTests
         Assert.Contains(fixtures, line => line.Contains("uses: ./.github/workflows/fixtures.yml"));
         Assert.Contains(fixtures, line => line.Trim() == "packages: write");
         Assert.Contains(Job(Ci, "runtime"), line => line.Trim() == "packages: read");
+    }
+
+    [Fact]
+    public void TheBuildCacheIsKeyedOnEveryBuildInputsCommitAndFailsWhenItGoesStale()
+    {
+        var build = Job(Build, "build");
+
+        Assert.Contains(build, line => line.Contains("{ echo \"${digest}\"; for ref in ${BUILD_REFS}; do flatpak info --show-commit \"${ref}\"; done; } |", StringComparison.Ordinal));
+        Assert.Contains(build, line => line.Contains("flatpak-builder-${{ steps.inputs.outputs.refs }}-${{ hashFiles(", StringComparison.Ordinal));
+        Assert.Contains(build, line => line.Trim() == "if: steps.cache.outputs.cache-hit == 'true'");
+        Assert.Contains(build, line => line.Contains("grep -q '^Building module yabridge ' build.log", StringComparison.Ordinal));
     }
 
     [Fact]
