@@ -46,6 +46,18 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.50.8" date="2026-12-06">
+      <description>
+        <p>Retire iZotope Product Portal</p>
+        <ul>
+          <li>iZotope Product Portal leaves the catalogue now that iZotope has retired it; an existing install and its plugins keep working and can still be removed</li>
+          <li>An app no longer in the catalogue lists the plugins it installed, and removing it deletes its prefix after naming the plugins that go with it</li>
+          <li>Doctor's advice for an app no longer in the catalogue now tells you what clears the warning</li>
+          <li>The Library draws its lists and tags without shadows or edges</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.50.7" date="2026-12-06">
       <description>
         <p>Fix Mastering the Mix plugins closing on load</p>
