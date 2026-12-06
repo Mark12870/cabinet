@@ -99,6 +99,7 @@ public class WorkflowTests
 
         Assert.Contains(build, line => line.Contains("{ echo \"${digest}\"; for ref in ${BUILD_REFS}; do flatpak info --show-commit \"${ref}\"; done; } |", StringComparison.Ordinal));
         Assert.Contains(build, line => line.Contains("flatpak-builder-${{ steps.inputs.outputs.refs }}-${{ hashFiles(", StringComparison.Ordinal));
+        Assert.Contains(build, line => line.Trim() == "restore-keys: flatpak-builder-${{ steps.inputs.outputs.refs }}-");
         Assert.Contains(build, line => line.Trim() == "if: steps.cache.outputs.cache-hit == 'true'");
         Assert.Contains(build, line => line.Contains("grep -q '^Building module yabridge ' build.log", StringComparison.Ordinal));
     }

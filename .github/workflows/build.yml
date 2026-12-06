@@ -49,13 +49,14 @@ jobs:
       - name: Record the build inputs
         id: inputs
         run: |
-          token="$(curl -sSf --retry 3 \
+          token="$(curl -sSf --retry 3 --retry-all-errors \
                    "https://ghcr.io/token?scope=repository:${CONTAINER_IMAGE}:pull" |
                    sed -n 's/.*"token":"\([^"]*\)".*/\1/p')"
-          digest="$(curl -sSfI --retry 3 -H "Authorization: Bearer ${token}" \
+          digest="$(curl -sSfI --retry 3 --retry-all-errors -H "Authorization: Bearer ${token}" \
                     -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' \
                     "https://ghcr.io/v2/${CONTAINER_IMAGE}/manifests/${CONTAINER_TAG}" |
                     tr -d '\r' | sed -n 's/^docker-content-digest: //Ip')"
+          [ -n "${digest}" ] || echo "::warning::the build image's digest did not resolve, so this run misses the cache"
           {
             echo "<details><summary>Build inputs</summary>"
             echo
@@ -83,7 +84,7 @@ jobs:
           key: >-
             flatpak-builder-${{ steps.inputs.outputs.refs }}-${{ hashFiles('flatpak/io.github.mark12870.cabinet.yml', 'patches/yabridge/**',
             'flatpak/nuget-sources.json', 'shim/Cargo.lock') }}
-          restore-keys: flatpak-builder-
+          restore-keys: flatpak-builder-${{ steps.inputs.outputs.refs }}-
 
       - name: Build
         run: |
