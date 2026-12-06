@@ -140,6 +140,12 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         Assert.True(result.ExitCode == 0, result.Said);
     }
 
+    public async Task Sync(Display display)
+    {
+        var result = await Run("flatpak", [.. Sandboxed(), "sync"], display, ProbePatience);
+        Assert.True(result.ExitCode == 0, result.Said);
+    }
+
     public async Task SendText(Display display, string title, int x, int y, string text)
     {
         var executable = Path.Combine(Home, ".send-input.exe");

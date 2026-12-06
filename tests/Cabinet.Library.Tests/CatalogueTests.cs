@@ -181,6 +181,15 @@ public class CatalogueTests
     }
 
     [Fact]
+    public void MasteringTheMixPluginsSkipOpenMpTopologyDetectionWineCannotAnswer()
+    {
+        var entry = Shipped.Single(entry => entry.Id == "mtm-installer-manager");
+
+        Assert.Equal(2, entry.Config.Revision);
+        Assert.Equal("disabled", entry.Env["KMP_AFFINITY"]);
+    }
+
+    [Fact]
     public void NativeAccessUsesTheWindowsQtThemeAndWebView2WithWinesOwnDirect3D()
     {
         var entry = Shipped.Single(entry => entry.Id == "native-access");
