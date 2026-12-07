@@ -1,0 +1,26 @@
+Name: UJAM App
+Kind: windows
+Category: Manager
+Summary: UJAM's plugin installer
+Developer: UJAM
+Version: 1.2.13
+Licence: Freeware
+Licensing:
+  The app is free and signs in to a UJAM account. Free products, trials and
+  purchases on that account can be installed through it.
+Formats: VST3, VST2
+Homepage: https://www.ujam.com/app/
+Source: download
+Url: https://software.ujam.com/ujamapp/UJAM%20Setup%201.2.13.exe
+Sha256: e971ff18cab0609695162f8e9d4b0b7d2118e6401c57d49ae5dece37f571f6e4
+Launch: C:\Program Files\UJAM\UJAM\UJAM.exe
+LaunchArgs:
+  --no-sandbox
+  --disable-gpu
+Scheme: ujam
+Script: ujam.sh
+Description:
+  UJAM's virtual musicians, built on the Gorilla Engine: the Virtual
+  Guitarist, Bassist, Drummer and Pianist instruments that play styles and
+  phrases from a key and a chord, the Beatmaker and Symphonic Elements
+  ranges, and Finisher effects such as Fluxx and Voodoo.
