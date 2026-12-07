@@ -915,11 +915,17 @@ fn plugin_name(argv: &[OsString]) -> String {
 }
 
 fn tee(to: OwnedFd, log: PathBuf, source: String) -> OwnedFd {
+    let to = File::from(to);
+
+    if to.metadata().is_ok_and(|metadata| metadata.is_file()) {
+        return OwnedFd::from(to);
+    }
+
     let Ok((reader, writer)) = UnixStream::pair() else {
-        return to;
+        return OwnedFd::from(to);
     };
 
-    thread::spawn(move || copy(reader, File::from(to), &log, &source));
+    thread::spawn(move || copy(reader, to, &log, &source));
     OwnedFd::from(writer)
 }
 
@@ -2643,5 +2649,25 @@ mod tests {
             untimed(&log),
             ["[Splice INSTRUMENT] 0024:fixme:ole:RevokeDragDrop"]
         );
+    }
+
+    #[test]
+    fn a_host_writing_to_a_file_keeps_that_file_as_its_stream() {
+        let log = wine_log("file");
+        let output = log.with_file_name("plugin-output.log");
+        let mut job = File::from(tee(
+            OwnedFd::from(File::create(&output).unwrap()),
+            log.clone(),
+            "VG-SPARKLE2".to_string(),
+        ));
+
+        job.write_all(b"initializing UJAM Lib\n").unwrap();
+
+        assert!(job.metadata().unwrap().is_file());
+        assert_eq!(
+            std::fs::read_to_string(&output).unwrap(),
+            "initializing UJAM Lib\n"
+        );
+        assert!(!log.exists());
     }
 }
