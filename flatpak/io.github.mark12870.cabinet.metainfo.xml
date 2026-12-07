@@ -46,6 +46,16 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.51.0" date="2026-12-07">
+      <description>
+        <p>Add UJAM App</p>
+        <ul>
+          <li>UJAM App joins the catalogue, installing UJAM's virtual musicians and Finisher effects without its install service</li>
+          <li>yabridge's disable_pipes option now takes effect for Windows plugins</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.50.8" date="2026-12-06">
       <description>
         <p>Retire iZotope Product Portal</p>
