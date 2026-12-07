@@ -90,6 +90,7 @@ extern "system" {
     fn WindowFromPoint(point: Point) -> Hwnd;
     fn IsChild(parent: Hwnd, window: Hwnd) -> i32;
     fn GetSystemMetrics(index: i32) -> i32;
+    fn GetCursorPos(point: *mut Point) -> i32;
     fn SendInput(count: u32, inputs: *const Input, size: i32) -> u32;
 }
 
@@ -209,16 +210,25 @@ fn main() {
 
         let dx = ((2 * i64::from(point.x - left) + 1) * 65536 / (2 * i64::from(width))) as i32;
         let dy = ((2 * i64::from(point.y - top) + 1) * 65536 / (2 * i64::from(height))) as i32;
-        let click = [
-            mouse(
+        let mut cursor = Point::default();
+        let arrived = (0..3).any(|_| {
+            if !send(&[mouse(
                 dx,
                 dy,
                 MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK,
-            ),
+            )]) {
+                exit(10);
+            }
+            sleep(Duration::from_millis(100));
+            GetCursorPos(&mut cursor) != 0 && cursor.x == point.x && cursor.y == point.y
+        });
+        if !arrived {
+            exit(13);
+        }
+        if !send(&[
             mouse(0, 0, MOUSEEVENTF_LEFTDOWN),
             mouse(0, 0, MOUSEEVENTF_LEFTUP),
-        ];
-        if !send(&click) {
+        ]) {
             exit(10);
         }
     }
