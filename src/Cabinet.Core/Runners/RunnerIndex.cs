@@ -106,6 +106,12 @@ public sealed class RunnerIndex(IProcessRunner runner)
             "https://github.com/Mark12870/wine-d2d1-dcomp/releases/download/wine-d2d1-dcomp-11.0-887-p4/"
             + "wine-d2d1-dcomp-11.0-887-p4-x86_64.tar.zst",
             "0f6d250b8bf613b5c7363577ce34f6567f2bc7cf074d6505ba7c8d9a96b6e9b8"),
+        new(
+            new RunnerRelease(
+                RunnerFamily.D2D1Dcomp, "d2d1-dcomp-11.0-1386-p5", RunnerFamily.D2D1Dcomp.AssetFor("11.0-1386-p5"), ""),
+            "https://github.com/Mark12870/wine-d2d1-dcomp/releases/download/wine-d2d1-dcomp-11.0-1386-p5/"
+            + "wine-d2d1-dcomp-11.0-1386-p5-x86_64.tar.zst",
+            "f73e4fcf49270fe8c84de6aa309ec72b8334726b719ba6e61e0f152cbe7255e5"),
     ];
 
     private static readonly IReadOnlyDictionary<string, string> Retired =
