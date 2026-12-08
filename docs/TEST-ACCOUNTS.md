@@ -111,3 +111,10 @@ sign-in. Cymatics sends no new code while one is valid (15 minutes) and throttle
 longer, so the helper takes the newest code from the sender received in that window and deletes that
 message once the sign-in is saved; its `imap.log` records UIDs and times, never contents. Then the
 scenario cancels the Hub's welcome tour, filters the plugins by Free and installs Diablo Lite.
+
+Plugin Boutique's app signs in through a Cloudflare Turnstile that rejects the scenario's typed
+sign-in more often than not, so its scenario restores a session instead. The app keeps it in its
+WebView's Local Storage, as `user` for `bpaccess.pluginboutique.com`, holding a JWT valid for a year
+that does not change with use. `PLUGIN_BOUTIQUE` in `secrets.env` and the secrets holds that
+`Local Storage/leveldb` directory as a tar.gz rooted at `leveldb/`, base64-encoded on one line. To
+renew it, sign in by hand in a scenario install, close the app and pack the same directory again.

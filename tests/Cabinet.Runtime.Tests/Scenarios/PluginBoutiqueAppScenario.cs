@@ -1,3 +1,6 @@
+using System.Formats.Tar;
+using System.IO.Compression;
+
 namespace Cabinet.Runtime.Tests.Scenarios;
 
 public sealed class PluginBoutiqueAppScenario(PluginBoutiqueAppScenario.Installed installed)
@@ -63,15 +66,11 @@ public sealed class PluginBoutiqueAppScenario(PluginBoutiqueAppScenario.Installe
 
         private const string Program = "plugin boutique.exe";
 
-        private const string SignInPage = "tests/Cabinet.Runtime.Tests/Scenarios/References/plugin-boutique-sign-in.png";
+        private const string LibraryPage = "tests/Cabinet.Runtime.Tests/Scenarios/References/plugin-boutique-library.png";
 
-        private const string CredentialFields = "740,142 1060,252";
-
-        private const string Account = "740,160 1060,250";
+        private const string Library = "10,52 176,172";
 
         private static readonly TimeSpan Opening = TimeSpan.FromMinutes(3);
-
-        private static readonly TimeSpan Answering = TimeSpan.FromMinutes(1);
 
         private static readonly TimeSpan Installing = TimeSpan.FromMinutes(8);
 
@@ -80,15 +79,11 @@ public sealed class PluginBoutiqueAppScenario(PluginBoutiqueAppScenario.Installe
         private protected override async Task Install(Display display)
         {
             await Harness.InstallFrom(await Dropbox.Download(Installer, InstallerSha256, Harness.Home), display);
+            RestoreSession();
             using var manager = Harness.Open(display);
             var window = manager.UntitledWindow(Program, Opening);
-            manager.Until(() => manager.Shows(window, SignInPage, CredentialFields), window, "the sign-in page", Opening);
-            var credentials = Credentials.Read("EMAIL", "PASSWORD");
-            manager.Choose(window, 898, 178);
-            manager.Type(window, 898, 178, credentials["EMAIL"]);
-            manager.Type(window, 898, 232, credentials["PASSWORD"]);
-            manager.HoverClick(window, 898, 280);
-            manager.Until(() => !manager.Shows(window, SignInPage, CredentialFields), window, "the sign-in", Answering, Account);
+            manager.Until(
+                () => manager.Shows(window, LibraryPage, Library), window, "the library of the restored session", Opening);
             Thread.Sleep(Step * 2);
             manager.Choose(window, 271, 61);
             Thread.Sleep(Step);
@@ -96,6 +91,24 @@ public sealed class PluginBoutiqueAppScenario(PluginBoutiqueAppScenario.Installe
             Download(manager, window, "Magic Switch", Chorus["VST3"]);
             manager.Capture(window, "downloaded");
             await manager.Close();
+        }
+
+        private void RestoreSession()
+        {
+            var user = Directory.GetDirectories(Path.Combine(Harness.Prefix, "drive_c", "users"))
+                .Single(directory => Path.GetFileName(directory) != "Public");
+            var storage = Path.Combine(
+                user, "AppData", "Roaming", "Plugin Boutique", "webview", "EBWebView", "Default", "Local Storage");
+            if (Directory.Exists(Path.Combine(storage, "leveldb")))
+            {
+                Directory.Delete(Path.Combine(storage, "leveldb"), recursive: true);
+            }
+
+            Directory.CreateDirectory(storage);
+            using var archive = new GZipStream(
+                new MemoryStream(Convert.FromBase64String(Credentials.Read("PLUGIN_BOUTIQUE")["PLUGIN_BOUTIQUE"])),
+                CompressionMode.Decompress);
+            TarFile.ExtractToDirectory(archive, storage, overwriteFiles: true);
         }
 
         private void Download(Manager manager, string window, string product, string bridged)

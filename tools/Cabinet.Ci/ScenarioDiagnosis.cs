@@ -21,7 +21,7 @@ internal static partial class ScenarioDiagnosis
     private const int Excerpt = 12;
 
     private static readonly string[] Secrets =
-        ["EMAIL", "PASSWORD", "USERNAME", "DROPBOX", "NATIVE_ACCESS", "WAVES", "GROQ_API_KEY"];
+        ["EMAIL", "PASSWORD", "USERNAME", "DROPBOX", "NATIVE_ACCESS", "PLUGIN_BOUTIQUE", "WAVES", "GROQ_API_KEY"];
 
     private static readonly string[] Fields =
         ["Name", "Kind", "Version", "Formats", "Source", "Url", "DemoUrl", "Script", "Runner", "Prefix"];

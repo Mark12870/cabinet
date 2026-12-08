@@ -36,6 +36,8 @@ on:
         required: false
       NATIVE_ACCESS:
         required: false
+      PLUGIN_BOUTIQUE:
+        required: false
       WAVES:
         required: false
       EMAIL_IMAP_HOST:
@@ -222,6 +224,7 @@ jobs:
           DROPBOX: ${{ secrets.DROPBOX }}
           USERNAME: ${{ secrets.USERNAME }}
           NATIVE_ACCESS: ${{ secrets.NATIVE_ACCESS }}
+          PLUGIN_BOUTIQUE: ${{ secrets.PLUGIN_BOUTIQUE }}
           WAVES: ${{ secrets.WAVES }}
           EMAIL_IMAP_HOST: ${{ secrets.EMAIL_IMAP_HOST }}
           EMAIL_IMAP_PASSWORD: ${{ secrets.EMAIL_IMAP_PASSWORD }}
@@ -229,7 +232,7 @@ jobs:
           docker exec --env CABINET_RUNTIME_SUITE="${SUITE}" \
             --env CABINET_RUNTIME_SELECTION="${SELECTION}" \
             --env CABINET_RUNTIME_CLASSES="${SCENARIOS}" \
-            --env EMAIL --env PASSWORD --env DROPBOX --env USERNAME --env NATIVE_ACCESS --env WAVES \
+            --env EMAIL --env PASSWORD --env DROPBOX --env USERNAME --env NATIVE_ACCESS --env PLUGIN_BOUTIQUE --env WAVES \
             --env EMAIL_IMAP_HOST --env EMAIL_IMAP_PASSWORD \
             "${CONTAINER}" /src/scripts/runtime-ci.sh test
 

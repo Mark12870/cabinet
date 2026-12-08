@@ -161,6 +161,7 @@ jobs:
       DROPBOX: ${{ secrets.DROPBOX }}
       USERNAME: ${{ secrets.USERNAME }}
       NATIVE_ACCESS: ${{ secrets.NATIVE_ACCESS }}
+      PLUGIN_BOUTIQUE: ${{ secrets.PLUGIN_BOUTIQUE }}
       WAVES: ${{ secrets.WAVES }}
       EMAIL_IMAP_HOST: ${{ vars.EMAIL_IMAP_HOST }}
       EMAIL_IMAP_PASSWORD: ${{ secrets.EMAIL_IMAP_PASSWORD }}
