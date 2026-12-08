@@ -1,0 +1,23 @@
+Name: Diva
+Kind: native
+Category: Synth
+Summary: Analogue synth from classic modules
+Developer: u-he
+Version: 1.4.8
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/diva/
+Source: download
+Url: https://dl.u-he.com/releases/Diva_148_16519_Linux.tar.xz
+Sha256: 80e62495263b4c8b0b1515915e59e736fb31860007e330603f8f1fb56b8daaf3
+Script: u-he.sh
+Data: .u-he/Diva
+Description:
+  Oscillators, filters and envelopes modelled on classic monophonic and
+  polyphonic analogue synths, five models of each, which can be mixed into
+  hybrids. Its zero-delay-feedback filters resonate the way the analogue
+  originals do.

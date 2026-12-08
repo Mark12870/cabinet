@@ -1,0 +1,23 @@
+Name: Filterscape
+Kind: native
+Category: Effect
+Summary: Morphing EQ as two effects and a synth
+Developer: u-he
+Version: 1.5.1
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/filterscape/
+Source: download
+Url: https://dl.u-he.com/releases/Filterscape_151_15664_Linux.tar.xz
+Sha256: 75d99ee95151a4950cb46b089b717391c5fc72341d1bc675a831b6e7947856f3
+Script: u-he.sh
+Data: .u-he/Filterscape
+Description:
+  One installer with three plugins built around an EQ that morphs between
+  eight snapshots: Filterscape FX with two multimode filters, Filterscape Q6
+  as a six-band morphing EQ, and Filterscape VA, a synth with the same EQ
+  after its oscillators.

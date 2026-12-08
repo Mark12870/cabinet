@@ -1,0 +1,21 @@
+Name: PunchBox 2
+Kind: windows
+Category: Drums
+Summary: Kick drum designer with wavetable layers
+Developer: D16 Group
+Version: 2.1.5
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/punchbox2
+Source: download
+Url: https://cdn.d16.pl/installers/PunchBox2/PunchBox2-2.1.5(x64).msi
+Sha256: d7fbb2f4931bb1ecc8c95687033da8b92f7af854e1a60cd9673641f2853bd6e0
+Script: d16.sh
+Description:
+  A kick drum designer that layers emulations of classic drum machine kicks,
+  samples and a wavetable engine, with an editor that shows every layer and
+  an effect rack routed through a patchbay. Made with Sounds of Revolution
+  and CFA-Sound; its factory library makes it the largest D16 download.

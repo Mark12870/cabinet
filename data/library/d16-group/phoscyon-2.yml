@@ -1,0 +1,20 @@
+Name: Phoscyon 2
+Kind: windows
+Category: Synth
+Summary: TB-303 bass line with sequencer
+Developer: D16 Group
+Version: 2.1.0
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/phoscyon2
+Source: download
+Url: https://cdn.d16.pl/installers/Phoscyon2/Phoscyon2-2.1.0(x64).msi
+Sha256: fe995e8353525a484061442fc0950d50d989387d965532f077a40af48e6afcd8
+Script: d16.sh
+Description:
+  Emulates Roland's TB-303 bass line, the sound of acid house, with an
+  effect chain built for it and a sequencer and arpeggiator whose patterns
+  play from the mouse, a MIDI controller or host notes.

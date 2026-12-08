@@ -1,0 +1,20 @@
+Name: Antresol
+Kind: windows
+Category: Effect
+Summary: BBD flanger after a 1970s stompbox
+Developer: D16 Group
+Version: 1.4.0
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/antresol
+Source: download
+Url: https://cdn.d16.pl/installers/Antresol/Antresol-1.4.0(x64).msi
+Sha256: 9a10e26b97a882e8fae1cc6e93434c840c86fff3b0e5b6173b861e35a45fffe9
+Script: d16.sh
+Description:
+  A flanger modelled on a mid-1970s stompbox, its bucket-brigade analogue
+  delay line emulated, with controls well past the original's. D16 aims it
+  at guitar riffs and synth lines alike.

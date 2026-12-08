@@ -1,0 +1,20 @@
+Name: Syntorus 2
+Kind: windows
+Category: Effect
+Summary: Chorus with three BBD delay lines
+Developer: D16 Group
+Version: 2.2.2
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/syntorus2
+Source: download
+Url: https://cdn.d16.pl/installers/Syntorus2/Syntorus2-2.2.2(x64).msi
+Sha256: a54c1b2ed4323f0276c7e0ac3320831530b6ad05d7d422c8c24b36766ea8dd86
+Script: d16.sh
+Description:
+  A chorus of three bucket-brigade delay lines, after those in the Solina
+  String Ensemble, Elka Synthex and Roland Juno-106, with two BBD models to
+  choose from.

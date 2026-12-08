@@ -1,0 +1,20 @@
+Name: Godfazer
+Kind: windows
+Category: Effect
+Summary: Chorus, phaser, rotary and filter unit
+Developer: D16 Group
+Version: 1.2.3
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/godfazer
+Source: download
+Url: https://cdn.d16.pl/installers/Godfazer/Godfazer-1.2.3(x64).msi
+Sha256: 811587afbb766666009d9db7fee32e15ede0ac475532a8d8368f2c8b7d4f279f
+Script: d16.sh
+Description:
+  A tremolo, chorus, rotary speaker, filter and phaser in one, from two multi
+  filters and an ensemble module wired in any of six topologies. Its modes
+  include models of vintage chorus, rotary speaker and phaser units.

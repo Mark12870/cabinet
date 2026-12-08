@@ -1,0 +1,20 @@
+Name: Toraverb 2
+Kind: windows
+Category: Effect
+Summary: Algorithmic reverb with a modulated tail
+Developer: D16 Group
+Version: 2.2.2
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/toraverb2
+Source: download
+Url: https://cdn.d16.pl/installers/Toraverb2/Toraverb2-2.2.2(x64).msi
+Sha256: cb363d30cdeac3cc08803236321b5f7c702a227188dcfd930bbe1ecebdf5a995
+Script: d16.sh
+Description:
+  An algorithmic reverb that models no room or unit: a diffusion network of
+  modified all-pass filters with a modulated tail, and early and late
+  reflections mixed in left and right or mid and side.

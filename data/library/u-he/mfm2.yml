@@ -1,0 +1,23 @@
+Name: MFM2
+Kind: native
+Category: Effect
+Summary: Four-line digital delay with a matrix
+Developer: u-he
+Version: 2.5.1
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/mfm2/
+Source: download
+Url: https://dl.u-he.com/releases/MFM2_251_16742_Linux.tar.xz
+Sha256: c7ba39df73182d8cb46238240e2b2dd28d08a0ddd0f147fe2f40e5e04a13ddb7
+Script: u-he.sh
+Data: .u-he/MFM2
+Description:
+  A digital delay of four lines, each with its own filter, wired in six
+  configurations or a free matrix and modulated by four LFOs and two
+  multi-stage envelopes. Granular and diffusion effects let it pitch-shift,
+  reverse and turn into a reverb.

@@ -1,0 +1,20 @@
+Name: Repeater
+Kind: windows
+Category: Effect
+Summary: Dual delay with 23 modelled delay units
+Developer: D16 Group
+Version: 1.2.5
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/repeater
+Source: download
+Url: https://cdn.d16.pl/installers/Repeater/Repeater-1.2.5(x64).msi
+Sha256: faf1f47137ae62fbc5c38ece5014f223261cf7feeff334fe1e00345166527bff
+Script: d16.sh
+Description:
+  Two stereo delay lines, each with its own panning and dry and wet mix, over
+  23 modelled delay units from oil cans and plates to vintage digital
+  designs. D16 made it with Slate Digital.

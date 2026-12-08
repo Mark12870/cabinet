@@ -1,0 +1,21 @@
+Name: Drumazon 2
+Kind: windows
+Category: Drums
+Summary: TR-909 drum machine with effect buses
+Developer: D16 Group
+Version: 2.0.7
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/drumazon2
+Source: download
+Url: https://cdn.d16.pl/installers/Drumazon2/Drumazon2-2.0.7(x64).msi
+Sha256: b8fc565c6fae1e0bbe189116e8cfa7e1e4e13d430db8634c95f14594bc6b7cd3
+Script: d16.sh
+Description:
+  Emulates all eleven sounds of Roland's TR-909, each with its own controls,
+  for techno and house. The sounds feed two bus effect chains with
+  distortion, bitcrusher, EQ, dynamics, delay, reverb and chorus, and a
+  step sequencer plays patterns from the host or from MIDI notes.

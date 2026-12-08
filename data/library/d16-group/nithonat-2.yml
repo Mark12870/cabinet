@@ -1,0 +1,20 @@
+Name: Nithonat 2
+Kind: windows
+Category: Drums
+Summary: TR-606 drum machine with effects
+Developer: D16 Group
+Version: 2.0.2
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/nithonat2
+Source: download
+Url: https://cdn.d16.pl/installers/Nithonat2/Nithonat2-2.0.2(x64).msi
+Sha256: 38629eaf406d00bf8cc7be7673e7cd28f69d831f787394ae091e7e1656b9b244
+Script: d16.sh
+Description:
+  Emulates Roland's TR-606, the drum machine built as the TB-303's companion,
+  with its harsh, metallic kicks, snares, toms and hi-hats. It shares the bus
+  effect chains and step sequencer of Drumazon 2 and Nepheton 2.

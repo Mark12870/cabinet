@@ -1,0 +1,23 @@
+Name: Uhbik 2
+Kind: native
+Category: Effect
+Summary: Ten effects with surround support
+Developer: u-he
+Version: 2.0.0
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/uhbik/
+Source: download
+Url: https://dl.u-he.com/releases/Uhbik_200_19684_Linux.tar.xz
+Sha256: 5c9374f23137c68f0a2a1df30831219238eefc6fb89cd0ff1f9ded637b0f3936
+Script: u-he.sh
+Data: .u-he/Uhbik
+Description:
+  Ten effects in one installer: ambience reverb, delay, compressor,
+  equaliser, flanger, phaser, frequency shifter, tremolo, a granular pitch
+  shifter and Runciter, a filter and distortion. They share one set of
+  modulators and work in surround formats up to 7.1.

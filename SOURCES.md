@@ -41,7 +41,7 @@ notices are in `data/library/klevgrand/klevgrand-helper-runtime.txt`; the archiv
 | waves-central | Waves' official `assets.wavescdn.com/pdf/central/waves-central.pdf` guide, the interface image on page 2; its icon is `res/images/central-logo.svg` from the Waves Central installer |
 | novation-play | Novation's official Play announcement, `novationmusic.com/product_images/uploaded_images/novation-play-news-story-image-2-2400x1350.jpg`, cropped to the interface |
 | melodyne | Celemony's Melodyne 5 studio Quick Start in the official Help Center, `helpcenter.celemony.com/M5/doc/melodyneStudio5/en/M5tour_QuickStart_studio` — `Tour-Intro-Bild_studio_quickstart2` |
-| bazille-cm, podolski, protoverb, triple-cheese, tyrell-n6, zebra-cm, zebralette | u-he's product pages, `u-he.com/products/<product>/assets/images/` |
+| ace, bazille, bazille-cm, colour-copy, diva, filterscape, hive, mfm2, podolski, presswerk, protoverb, repro, satin, triple-cheese, twangstrom, tyrell-n6, uhbik, zebra-cm, zebralette | u-he's product pages, `u-he.com/products/<product>/assets/images/`; zebra3 from `u-he.com/products/zebra3/img/screen-1.webp` |
 | surge-xt | `surge-synthesizer.github.io/images/hero_dark.png` |
 | dexed | captured here, from Dexed 1.0.1's own standalone build |
 | serum | `xferrecords.com/assets/products-large/serum2_promo…png` |
@@ -49,6 +49,7 @@ notices are in `data/library/klevgrand/klevgrand-helper-runtime.txt`; the archiv
 | vital | a frame of `vital.audio/videos/full_screen.mp4`, the interface tour on their own front page |
 | tal-noisemaker, tal-filter-2, tal-reverb-4, tal-chorus-lx, tal-vocoder, tal-bitcrusher | TAL's product pages, `tal-software.com/images/products/` — `tal-noisemaker-new.jpg`, `tal-filter-2-new.jpg`, `tal-reverb-402.jpg`, `tal-chorus-lx_.png`, `vocoder-3.jpg`, `tal-bitcrusher-02.jpg` |
 | couture, graillon, inner-pitch, lens, panagement, psypan, renegate, selene | Auburn Sounds' product pages, `auburnsounds.com/images/` — `couture.jpg`, `graillon3.jpg`, `innerpitch2.jpg`, `lens.jpg`, `panagement2.jpg`, `psypan2.webp`, `renegate.jpg`, `selene.jpg` |
+| antresol, decimort-2, devastor-2, drumazon-2, echolite, fazortan-2, frontier, godfazer, lush-2, nepheton-2, nithonat-2, phoscyon-2, pulsatec, punchbox-2, redoptor-2, repeater, sigmund-2, spacerek, syntorus-2, tekturon, toraverb-2 | D16 Group's product pages, `d16.pl/images/products/<product>/header/header.jpg`, the interface on its backdrop; each icon a square from its centre |
 | valhalla-freq-echo, valhalla-space-modulator, valhalla-supermassive | Valhalla's product pages, `valhalladsp.com/wp-content/uploads/` — `2014/06/ValhallaFreqEcho-1.jpg`, `2016/06/ValhallaSpaceModGUI.jpg`, `2020/05/Supermassive-GUI.jpg`; each is stamped with the version it was taken at, which is older than the one the entry pins, and Valhalla publishes no newer shot |
 | aalto, aaltoverb, kaivo, sumu, virta | Madrona Labs' product pages, `madronalabs.com/assets/site/` — `size_911_aalto_ui….png`, `size_911_aaltoverb_ui….png`, `size_1151_kaivo_ui….png`, `size_911_sumu_ui….jpg`, `size_937_virta_ui….png` |
 | sitala-1 | captured here, from Sitala 1.0's own standalone running in a Wine prefix |
@@ -96,6 +97,7 @@ notices are in `data/library/klevgrand/klevgrand-helper-runtime.txt`; the archiv
 | waves | Waves Central's bundled `res/images/logo/light/waves-logo.svg`, recoloured white for contrast |
 | novation | Novation's official white wordmark, `cdn11.bigcommerce.com/s-itgb7ssiy1/images/stencil/original/novation_logo_web_1746028470__81805.original.png` |
 | celemony | Celemony's official wordmark, `celemony.com/WebObjects/CMSApp.woa/Contents/WebServerResources/img/celemony_logo.png`, recoloured white for contrast |
+| d16-group | the circular mark out of `d16.pl/images/web/logo.svg`, without the wordmark beside it |
 | u-he | the wordmark out of their own press kit, `press-cdn.u-he.com/company/u-he_company_epk.zip`, the flat 800×464 PNG, keyed off the near-black plate it sits on |
 | xfer-records | `xferrecords.com/assets/logo-…png`, 276×194, already white on transparent |
 | fabfilter | `commons.wikimedia.org/wiki/File:FabFilter_Logo.svg`, PD-textlogo, from `fabfilter.com/press` |

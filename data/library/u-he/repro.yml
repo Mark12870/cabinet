@@ -1,0 +1,23 @@
+Name: Repro
+Kind: native
+Category: Synth
+Summary: Two analogue synths, component-modelled
+Developer: u-he
+Version: 1.1.3
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/repro/
+Source: download
+Url: https://dl.u-he.com/releases/Repro_113_16797_Linux.tar.xz
+Sha256: 31822f74e77375c18535010fbb6980179d1139852c3bd8e2d495e62f00c1b6e3
+Script: u-he.sh
+Data: .u-he/Repro-1
+Description:
+  Two analogue synths modelled component by component in one plugin: Repro-1,
+  a monophonic synth with two oscillators, a four-pole filter and a 32-step
+  sequencer, and Repro-5, a polysynth. Both keep the quirks of the
+  originals and carry their own effects.

@@ -1,0 +1,20 @@
+Name: Nepheton 2
+Kind: windows
+Category: Drums
+Summary: TR-808 drum machine with effects
+Developer: D16 Group
+Version: 2.0.3
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/nepheton2
+Source: download
+Url: https://cdn.d16.pl/installers/Nepheton2/Nepheton2-2.0.3(x64).msi
+Sha256: cc206ce14c8a7b620588fe9487fdac8fcf7900210a5c850c8c20fd87532d262d
+Script: d16.sh
+Description:
+  Emulates the sounds of Roland's TR-808, the drum machine behind hip-hop,
+  trap and R&B, with the same bus effect chains and step sequencer as
+  Drumazon 2 and Nithonat 2.

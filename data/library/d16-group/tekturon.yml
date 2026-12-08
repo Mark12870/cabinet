@@ -1,0 +1,21 @@
+Name: Tekturon
+Kind: windows
+Category: Effect
+Summary: Sequenced 16-tap delay
+Developer: D16 Group
+Version: 1.2.2
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/tekturon
+Source: download
+Url: https://cdn.d16.pl/installers/Tekturon/Tekturon-1.2.2(x64).msi
+Sha256: 5fa25b934aab007f6230e6bf16a5411dd1959be571ad89fc594e4d2dd52a706d
+Script: d16.sh
+Description:
+  A delay of 16 taps set evenly apart like the steps of a sequencer, each
+  with its own settings, adjustable one by one or all at once.
+  A multimode master filter, shuffle and feedback act on every tap,
+  and the delay time can follow the host tempo.

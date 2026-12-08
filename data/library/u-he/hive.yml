@@ -1,0 +1,23 @@
+Name: Hive 2
+Kind: native
+Category: Synth
+Summary: Wavetable synth with three engines
+Developer: u-he
+Version: 2.1.2
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/hive/
+Source: download
+Url: https://dl.u-he.com/releases/Hive_212_16520_Linux.tar.xz
+Sha256: f2b52f8b8c36d074d250b2ed9e5617fdd0d82588791e1314fca115ebfc4bc945
+Script: u-he.sh
+Data: .u-he/Hive
+Description:
+  A wavetable synth built for a fast workflow and low CPU use, with three
+  engines, two oscillators with standard waveforms or 2D wavetables and up to
+  16-voice unison, drag-and-drop modulation, XY pads, an eight-step shape
+  sequencer and an arpeggiator.

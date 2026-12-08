@@ -1,0 +1,23 @@
+Name: ACE
+Kind: native
+Category: Synth
+Summary: Semi-modular synth with patch cables
+Developer: u-he
+Version: 1.4.3
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/ace/
+Source: download
+Url: https://dl.u-he.com/releases/ACE_143_16518_Linux.tar.xz
+Sha256: 0e157b4cd2cd96b7b3923737af8fb7bcd61e48c67a1812c6014749d63d836677
+Script: u-he.sh
+Data: .u-he/ACE
+Description:
+  A semi-modular synth whose default routing plays without cables and where
+  any output can be patched into any input: two oscillators with PWM, sync,
+  ring and cross modulation, two analogue-style multimode filters, two ADSRs,
+  two LFOs that reach audio rate, and up to 16 voices or eight-voice unison.

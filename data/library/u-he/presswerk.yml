@@ -1,0 +1,23 @@
+Name: Presswerk
+Kind: native
+Category: Effect
+Summary: Compressor with task-specific views
+Developer: u-he
+Version: 1.1.6
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/presswerk/
+Source: download
+Url: https://dl.u-he.com/releases/Presswerk_116_16960_Linux.tar.xz
+Sha256: 280a241733f4cbd8b05261fcd0bc1bda171d7c8f8dceee8b56bd627d752d4a72
+Script: u-he.sh
+Data: .u-he/Presswerk
+Description:
+  A compressor drawn from several analogue designs rather than one, with
+  ratios up to 20:1, feed-forward and feedback detection, parallel and M/S
+  compression, a sidechain with delay and filters, and views laid out for
+  vocals, drums, buses and limiting.

@@ -1,0 +1,20 @@
+Name: Pulsatec
+Kind: windows
+Category: Effect
+Summary: Passive equaliser with spectrum analyser
+Developer: D16 Group
+Version: 1.2.0
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/pulsatec
+Source: download
+Url: https://cdn.d16.pl/installers/Pulsatec/Pulsatec-1.2.0(x64).msi
+Sha256: 1c1991714714ba18c9a627f8a3edf1011e8a98f5a8385f69243c2e532c95ccb4
+Script: d16.sh
+Description:
+  Models a vintage passive equaliser, including boosting and cutting the
+  same low band at once, with selectable frequencies and bandwidths and a
+  spectrum analyser showing the signal before and after.

@@ -1,0 +1,23 @@
+Name: Twangström
+Kind: native
+Category: Effect
+Summary: Spring reverb with three modelled tanks
+Developer: u-he
+Version: 1.0.2
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/twangstrom/
+Source: download
+Url: https://dl.u-he.com/releases/Twangstrom_102_16742_Linux.tar.xz
+Sha256: 0d738ca48b02f845774c6951ad62691d32d0fe570e507b38e224d7ad5ff533aa
+Script: u-he.sh
+Data: .u-he/Twangstrom
+Description:
+  A spring reverb of three tanks after those in classic guitar and instrument
+  amplifiers, the first taken from Bazille, with a drive stage, a multimode
+  filter, an envelope follower, an LFO and a modulation matrix. The springs
+  can be shaken.

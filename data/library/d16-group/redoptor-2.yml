@@ -1,0 +1,21 @@
+Name: Redoptor 2
+Kind: windows
+Category: Effect
+Summary: Tube distortion with compressor and EQ
+Developer: D16 Group
+Version: 2.2.2
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/redoptor2
+Source: download
+Url: https://cdn.d16.pl/installers/Redoptor2/Redoptor2-2.2.2(x64).msi
+Sha256: 693bd6a63289881368f5d691e844808a5e1facaf61ad61b8163c89c347861247
+Script: d16.sh
+Description:
+  Models a valve amplifier pushed into breakup, with a compressor before the
+  gain stage, a four-band parametric EQ and an output limiter.
+  Bias, body, tone and brightness shape the valve stage, and low and high
+  cut filters frame it.

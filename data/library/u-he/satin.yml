@@ -1,0 +1,23 @@
+Name: Satin
+Kind: native
+Category: Effect
+Summary: Tape machine with delay and flange modes
+Developer: u-he
+Version: 1.3.3
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/satin/
+Source: download
+Url: https://dl.u-he.com/releases/Satin_133_15721_Linux.tar.xz
+Sha256: 1668e01fe92de84e9b58bac6bd4cc0070854ec2759e808ad1626518c963e335f
+Script: u-he.sh
+Data: .u-he/Satin
+Description:
+  A tape machine from multitrack recorders to cassette decks, with hiss, wow,
+  flutter, bias, head gap and azimuth under control and five noise reduction
+  codecs. It also works as a two- or four-head tape delay and a through-zero
+  tape flanger.

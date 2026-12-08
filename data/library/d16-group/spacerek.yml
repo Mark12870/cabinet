@@ -1,0 +1,21 @@
+Name: Spacerek
+Kind: windows
+Category: Effect
+Summary: Reverb from simulated rooms
+Developer: D16 Group
+Version: 1.2.3
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/spacerek
+Source: download
+Url: https://cdn.d16.pl/installers/Spacerek/Spacerek-1.2.3(x64).msi
+Sha256: 3068d1da28c14fc5f96e2dfb0815a7f5963b916a2c736ac3eb757501910a88cd
+Script: d16.sh
+Description:
+  A reverb whose early reflections come from simulated rooms, with the
+  speaker and microphone placed within them, and whose tail comes from a
+  delay network. A three-channel mixer balances direct sound, early and late
+  reflections, each with its own pre-delay.

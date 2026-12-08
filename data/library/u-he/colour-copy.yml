@@ -1,0 +1,23 @@
+Name: Colour Copy
+Kind: native
+Category: Effect
+Summary: BBD delay with colour morphing
+Developer: u-he
+Version: 1.0.2
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/colourcopy/
+Source: download
+Url: https://dl.u-he.com/releases/ColourCopy_102_16742_Linux.tar.xz
+Sha256: 47d2d3b8d84eb17dacb361ad321b6068667e3adc707577d7e6e6719a00950ab7
+Script: u-he.sh
+Data: .u-he/ColourCopy
+Description:
+  A delay after the bucket-brigade units of the 1970s, grown from the
+  Lyrebird delay in Repro-1. Its colour control morphs the tone and adds
+  saturation, and it has ducking, an LFO on rate, tap or level, MIDI note
+  tracking and a freeze button for endless loops.

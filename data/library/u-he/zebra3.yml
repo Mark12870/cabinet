@@ -1,0 +1,23 @@
+Name: Zebra 3
+Kind: native
+Category: Synth
+Summary: Modular wavetable and additive synth
+Developer: u-he
+Version: 3.0.2
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/zebra3/
+Source: download
+Url: https://dl.u-he.com/releases/Zebra3_302_22175_Linux.tar.xz
+Sha256: dd88265d116a9180009098667dbdfe906f5e0eb6348a65e55e038130d3868770
+Script: u-he.sh
+Data: .u-he/Zebra3
+Description:
+  The successor to Zebra2, rebuilt with wavetable and additive oscillators of
+  up to 1024 partials, FM operators, filters of 13 models and physical
+  modelling, in an interface that shows only the modules a patch uses. It
+  ships over 1200 presets.

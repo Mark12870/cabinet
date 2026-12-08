@@ -1,0 +1,20 @@
+Name: Lush 2
+Kind: windows
+Category: Synth
+Summary: Multilayer polyphonic synth with a mixer
+Developer: D16 Group
+Version: 2.1.5
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/lush2
+Source: download
+Url: https://cdn.d16.pl/installers/Lush2/Lush2-2.1.5(x64).msi
+Sha256: 2643ed958b44a40279e489fb77ff2a3ef1607820ad687ddbd5aa0d7ac5bcfc70
+Script: d16.sh
+Description:
+  A polyphonic synth of up to eight layers, each a full synth of its own,
+  brought together in a mixer with parametric EQ, compression and three send
+  effects per layer. It ships with over 1600 presets.

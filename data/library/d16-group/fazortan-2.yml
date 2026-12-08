@@ -1,0 +1,21 @@
+Name: Fazortan 2
+Kind: windows
+Category: Effect
+Summary: 1970s analogue phaser with two LFOs
+Developer: D16 Group
+Version: 2.2.2
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/fazortan2
+Source: download
+Url: https://cdn.d16.pl/installers/Fazortan2/Fazortan2-2.2.2(x64).msi
+Sha256: 622b5de1122df60457c181c60ea1a9689835bc161bd0361dbb9344004469d355
+Script: d16.sh
+Description:
+  Models a 1970s analogue phase shifter, the swirl on Jean-Michel Jarre's
+  synths, with adjustable stages and feedback and two tempo-synced LFOs.
+  The centre frequency and the phase offset between the stereo channels
+  are set by hand.

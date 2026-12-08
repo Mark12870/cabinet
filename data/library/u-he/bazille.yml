@@ -1,0 +1,23 @@
+Name: Bazille
+Kind: native
+Category: Synth
+Summary: Modular synth on phase distortion and FM
+Developer: u-he
+Version: 1.1.3
+Licence: Commercial
+Licensing:
+  The download is the whole plugin with no time limit; until it is
+  authorised with a u-he licence it plays a burst of static about every
+  30 seconds.
+Formats: VST3, CLAP
+Homepage: https://u-he.com/products/bazille/
+Source: download
+Url: https://dl.u-he.com/releases/Bazille_113_16518_Linux.tar.xz
+Sha256: b221f370883f2a5181e4c9b3a8c366baba383cd40c1948479fdb755d425d885b
+Script: u-he.sh
+Data: .u-he/Bazille
+Description:
+  A large modular synth from u-he's Berlin Modular project, after ACE: four
+  digital oscillators on phase distortion and FM, four self-oscillating
+  multimode filters, a morphing sequencer per voice, mapping generators, and
+  delay, distortion, phaser and spring reverb, up to 16 voices.

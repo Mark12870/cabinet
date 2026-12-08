@@ -104,6 +104,201 @@
         "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
         "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/Zebralette3_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
       }
+    },
+    {
+      "id": "ace",
+      "path": "u-he/ace.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.AceScenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/ACE_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "bazille",
+      "path": "u-he/bazille.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.BazilleScenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/Bazille_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "colour-copy",
+      "path": "u-he/colour-copy.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.ColourCopyScenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/ColourCopy_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "diva",
+      "path": "u-he/diva.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.DivaScenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/Diva_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "filterscape",
+      "path": "u-he/filterscape.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.FilterscapeScenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/Filterscape_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "hive",
+      "path": "u-he/hive.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.HiveScenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/Hive_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "mfm2",
+      "path": "u-he/mfm2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Mfm2Scenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/MFM2_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "presswerk",
+      "path": "u-he/presswerk.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.PresswerkScenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/Presswerk_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "repro",
+      "path": "u-he/repro.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.ReproScenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/Repro_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "satin",
+      "path": "u-he/satin.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.SatinScenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/Satin_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "twangstrom",
+      "path": "u-he/twangstrom.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.TwangstromScenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/Twangstrom_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "uhbik",
+      "path": "u-he/uhbik.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.UhbikScenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/Uhbik_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
+    },
+    {
+      "id": "zebra3",
+      "path": "u-he/zebra3.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Zebra3Scenario",
+      "allowedDownloadHosts": [
+        "u-he.com",
+        "dl.u-he.com",
+        "uhe-dl.b-cdn.net"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://uhe-dl.b-cdn.net/releases/",
+        "downloadRegex": "^https://uhe-dl\\.b-cdn\\.net/releases/Zebra3_(?<major>[0-9])(?<minor>[0-9])(?<patch>[0-9])?_[0-9]+_Linux\\.tar\\.xz$"
+      }
     }
   ],
   "blocked": []

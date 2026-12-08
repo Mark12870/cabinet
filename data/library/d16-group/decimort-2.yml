@@ -1,0 +1,21 @@
+Name: Decimort 2
+Kind: windows
+Category: Effect
+Summary: Bitcrusher after early samplers
+Developer: D16 Group
+Version: 2.3.2
+Licence: Commercial
+Licensing:
+  Signing in to a free D16 Group account in the plugin's window starts a
+  30-day evaluation of the whole plugin.
+Formats: VST3, VST2
+Homepage: https://d16.pl/decimort2
+Source: download
+Url: https://cdn.d16.pl/installers/Decimort2/Decimort2-2.3.2(x64).msi
+Sha256: 37b71307a9a675b224d45cb01185eb1dccd61348c8e693457ebb6e4a8c720bbe
+Script: d16.sh
+Description:
+  Recreates the colouring of early samplers such as Akai's and E-mu's, from
+  their conversion circuits, low sample rates and bit depths. Beyond that it
+  has anti-alias and image filters, jitter, dithering, two quantisation
+  algorithms, a resampler and a multimode filter before or after the crusher.

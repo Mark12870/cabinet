@@ -1,0 +1,299 @@
+{
+  "entries": [
+    {
+      "id": "echolite",
+      "path": "d16-group/echolite.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.EcholiteScenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/echolite",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Echolite/Echolite-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "drumazon-2",
+      "path": "d16-group/drumazon-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Drumazon2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/drumazon2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Drumazon2/Drumazon2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "nepheton-2",
+      "path": "d16-group/nepheton-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Nepheton2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/nepheton2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Nepheton2/Nepheton2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "nithonat-2",
+      "path": "d16-group/nithonat-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Nithonat2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/nithonat2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Nithonat2/Nithonat2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "punchbox-2",
+      "path": "d16-group/punchbox-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Punchbox2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/punchbox2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/PunchBox2/PunchBox2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "phoscyon-2",
+      "path": "d16-group/phoscyon-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Phoscyon2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/phoscyon2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Phoscyon2/Phoscyon2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "lush-2",
+      "path": "d16-group/lush-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Lush2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/lush2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Lush2/Lush2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "antresol",
+      "path": "d16-group/antresol.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.AntresolScenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/antresol",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Antresol/Antresol-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "decimort-2",
+      "path": "d16-group/decimort-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Decimort2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/decimort2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Decimort2/Decimort2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "devastor-2",
+      "path": "d16-group/devastor-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Devastor2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/devastor2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Devastor2/Devastor2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "fazortan-2",
+      "path": "d16-group/fazortan-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Fazortan2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/fazortan2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Fazortan2/Fazortan2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "frontier",
+      "path": "d16-group/frontier.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.FrontierScenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/frontier",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Frontier/Frontier-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "godfazer",
+      "path": "d16-group/godfazer.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.GodfazerScenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/godfazer",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Godfazer/Godfazer-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "pulsatec",
+      "path": "d16-group/pulsatec.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.PulsatecScenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/pulsatec",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Pulsatec/Pulsatec-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "redoptor-2",
+      "path": "d16-group/redoptor-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Redoptor2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/redoptor2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Redoptor2/Redoptor2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "repeater",
+      "path": "d16-group/repeater.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.RepeaterScenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/repeater",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Repeater/Repeater-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "sigmund-2",
+      "path": "d16-group/sigmund-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Sigmund2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/sigmund2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Sigmund2/Sigmund2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "spacerek",
+      "path": "d16-group/spacerek.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.SpacerekScenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/spacerek",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Spacerek/Spacerek-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "syntorus-2",
+      "path": "d16-group/syntorus-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Syntorus2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/syntorus2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Syntorus2/Syntorus2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "tekturon",
+      "path": "d16-group/tekturon.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.TekturonScenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/tekturon",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Tekturon/Tekturon-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    },
+    {
+      "id": "toraverb-2",
+      "path": "d16-group/toraverb-2.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.Toraverb2Scenario",
+      "allowedDownloadHosts": [
+        "d16.pl",
+        "cdn.d16.pl"
+      ],
+      "source": {
+        "type": "vendor-page",
+        "pageUrl": "https://d16.pl/toraverb2",
+        "downloadRegex": "^https://cdn\\.d16\\.pl/installers/Toraverb2/Toraverb2-(?<version>[0-9]+(?:\\.[0-9]+){2})\\(x64\\)\\.msi$"
+      }
+    }
+  ],
+  "blocked": []
+}
