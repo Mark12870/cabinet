@@ -87,6 +87,13 @@ unsafe extern "C" fn ignore_error(_: *mut Display, _: *mut c_void) -> c_int {
     0
 }
 
+type ExitHandler = unsafe extern "C" fn(*mut Display, *mut c_void);
+type SetExitHandler = unsafe extern "C" fn(*mut Display, ExitHandler, *mut c_void);
+
+unsafe extern "C" fn mark_lost(_: *mut Display, lost: *mut c_void) {
+    (*lost.cast::<AtomicBool>()).store(true, Ordering::Relaxed);
+}
+
 const CREATE_NOTIFY: c_int = 16;
 const DESTROY_NOTIFY: c_int = 17;
 const MAP_NOTIFY: c_int = 19;
@@ -142,6 +149,7 @@ struct X11 {
     send_event: SendEvent,
     flush: Flush,
     set_error_handler: SetErrorHandler,
+    set_exit_handler: SetExitHandler,
     select_input: SelectInput,
     pending: Pending,
     next_event: NextEvent,
@@ -165,6 +173,7 @@ impl X11 {
                 send_event: library.symbol(b"XSendEvent\0")?,
                 flush: library.symbol(b"XFlush\0")?,
                 set_error_handler: library.symbol(b"XSetErrorHandler\0")?,
+                set_exit_handler: library.symbol(b"XSetIOErrorExitHandler\0")?,
                 select_input: library.symbol(b"XSelectInput\0")?,
                 pending: library.symbol(b"XPending\0")?,
                 next_event: library.symbol(b"XNextEvent\0")?,
@@ -447,10 +456,20 @@ fn watch(stop: Arc<AtomicBool>) {
             return;
         }
 
+        let lost = AtomicBool::new(false);
+        (x11.set_exit_handler)(
+            display,
+            mark_lost,
+            &lost as *const AtomicBool as *mut c_void,
+        );
+
         let shape = shape.filter(|shape| shape.available(display));
 
-        watch_display(&x11, display, shape.as_ref(), stop);
-        (x11.close_display)(display);
+        watch_display(&x11, display, shape.as_ref(), &stop, &lost);
+
+        if !lost.load(Ordering::Relaxed) {
+            (x11.close_display)(display);
+        }
     }
 }
 
@@ -458,7 +477,8 @@ unsafe fn watch_display(
     x11: &X11,
     display: *mut Display,
     shape: Option<&Shape>,
-    stop: Arc<AtomicBool>,
+    stop: &AtomicBool,
+    lost: &AtomicBool,
 ) {
     let root = (x11.default_root_window)(display);
     let atoms = Atoms {
@@ -497,8 +517,8 @@ unsafe fn watch_display(
     (x11.select_input)(display, root, SUBSTRUCTURE_NOTIFY);
     hider.walk(root, 0);
 
-    while !stop.load(Ordering::Relaxed) {
-        while (x11.pending)(display) > 0 {
+    while !stop.load(Ordering::Relaxed) && !lost.load(Ordering::Relaxed) {
+        while !lost.load(Ordering::Relaxed) && (x11.pending)(display) > 0 {
             let mut event = std::mem::zeroed::<Event>();
             (x11.next_event)(display, &mut event);
             hider.handle(&event);
@@ -518,6 +538,16 @@ mod tests {
         let handler: ErrorHandler = ignore_error;
 
         assert_eq!(unsafe { handler(ptr::null_mut(), ptr::null_mut()) }, 0);
+    }
+
+    #[test]
+    fn a_lost_display_is_marked_lost() {
+        let lost = AtomicBool::new(false);
+        let handler: ExitHandler = mark_lost;
+
+        unsafe { handler(ptr::null_mut(), &lost as *const AtomicBool as *mut c_void) };
+
+        assert!(lost.load(Ordering::Relaxed));
     }
 
     #[test]
