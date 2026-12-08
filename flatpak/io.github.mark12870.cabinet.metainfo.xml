@@ -46,6 +46,18 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.52.0" date="2026-12-08">
+      <description>
+        <p>Add D16 Group's plugins and the rest of u-he's</p>
+        <ul>
+          <li>D16 Group's 21 plugins join the catalogue; signing in to a free D16 Group account in a plugin's window activates it or starts its evaluation</li>
+          <li>Thirteen more u-he plugins join the catalogue, among them Diva, Hive 2, Repro and Zebra 3</li>
+          <li>Plugins sharing a prefix keep running when Cabinet's own connection to the display drops</li>
+          <li>Prefixes on the d2d1-dcomp runner move to its newer build</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.51.0" date="2026-12-07">
       <description>
         <p>Add UJAM App</p>
