@@ -194,7 +194,7 @@ public class CatalogueTests
     {
         var entry = Shipped.Single(entry => entry.Id == "native-access");
 
-        Assert.Equal(9, entry.Config.Revision);
+        Assert.Equal(10, entry.Config.Revision);
         Assert.Equal("windows", entry.Env["WINEQT_QPA_PLATFORMTHEME"]);
         Assert.False(entry.Dxvk);
         Assert.True(entry.WebView2);
@@ -205,7 +205,7 @@ public class CatalogueTests
     {
         var nativeAccess = Shipped.Single(entry => entry.Id == "native-access");
 
-        Assert.Equal("d2d1-dcomp-11.0-887-p4", nativeAccess.Config.Runner);
+        Assert.Equal("d2d1-dcomp-11.0-1386-p5", nativeAccess.Config.Runner);
         Assert.Equal("dword:0", nativeAccess.Config.Registry[@"HKCU\Software\iZotope\EnableAnalytics"]);
     }
 
