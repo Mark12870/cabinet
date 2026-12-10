@@ -3,7 +3,7 @@ Kind: windows
 Category: Effect
 Summary: Stereo delay with a multimode filter
 Developer: D16 Group
-Version: 1.0.1
+Version: 1.0.2
 Licence: Freeware
 Licensing:
   Activated once by signing in to a free D16 Group account in the
@@ -11,8 +11,8 @@ Licensing:
 Formats: VST3, VST2
 Homepage: https://d16.pl/echolite
 Source: download
-Url: https://cdn.d16.pl/installers/Echolite/Echolite-1.0.1(x64).msi
-Sha256: c8a87ec9409182c7103e551518fd3aec6ea9d97b25c67b0add211a3694b89db9
+Url: https://cdn.d16.pl/installers/Echolite/Echolite-1.0.2(x64).msi
+Sha256: 2581922af25616119e855e114fff38f645bb68d1843b0e909bc31a644ff2b78c
 Script: d16.sh
 Description:
   A stereo delay with pre-delay, tempo sync and a stereo spread that offsets

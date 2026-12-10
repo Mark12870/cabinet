@@ -3,7 +3,7 @@ Kind: windows
 Category: Effect
 Summary: Limiter with automatic gain makeup
 Developer: D16 Group
-Version: 1.3.1
+Version: 1.3.2
 Licence: Freeware
 Licensing:
   Only for registered owners of another D16 Group product, activated by
@@ -11,8 +11,8 @@ Licensing:
 Formats: VST3, VST2
 Homepage: https://d16.pl/frontier
 Source: download
-Url: https://cdn.d16.pl/installers/Frontier/Frontier-1.3.1(x64).msi
-Sha256: d9cf211d6693c52c0ee33770f3503e091e1a3e81fcaf44d208d2015af9afe43f
+Url: https://cdn.d16.pl/installers/Frontier/Frontier-1.3.2(x64).msi
+Sha256: cf210e11bce3b5c5922e3cf4dcbb4b15c08846f5d21478a9be64bd0094f82c26
 Script: d16.sh
 Description:
   A limiter for a track, bus or master that makes up the lost level by

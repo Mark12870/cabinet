@@ -3,7 +3,7 @@ Kind: windows
 Category: Effect
 Summary: BBD flanger after a 1970s stompbox
 Developer: D16 Group
-Version: 1.4.0
+Version: 1.4.1
 Licence: Commercial
 Licensing:
   Signing in to a free D16 Group account in the plugin's window starts a
@@ -11,8 +11,8 @@ Licensing:
 Formats: VST3, VST2
 Homepage: https://d16.pl/antresol
 Source: download
-Url: https://cdn.d16.pl/installers/Antresol/Antresol-1.4.0(x64).msi
-Sha256: 9a10e26b97a882e8fae1cc6e93434c840c86fff3b0e5b6173b861e35a45fffe9
+Url: https://cdn.d16.pl/installers/Antresol/Antresol-1.4.1(x64).msi
+Sha256: 78cf6479bb0735510c29954870c3ebc7526482b10664be434402b417dd542247
 Script: d16.sh
 Description:
   A flanger modelled on a mid-1970s stompbox, its bucket-brigade analogue
