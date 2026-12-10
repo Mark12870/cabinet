@@ -14,6 +14,7 @@ internal sealed unsafe partial class EditorInteraction
     private const int Rows = 4;
     private const double Inset = 0.15;
     private const double StillLimit = 60;
+    private const double TypingLimit = 10;
     private const double Changed = 0.02;
     private const int Hung = 15;
     private const int Locate = 24;
@@ -142,16 +143,11 @@ internal sealed unsafe partial class EditorInteraction
                 Turn(10);
                 desktop.Run("xdotool", "key", "ctrl+a", "BackSpace");
                 desktop.Feed(line[1], "xdotool", "type", "--file", "-");
-                Turn(10);
-                var shown = Look(window, $"type-{x}-{y}");
-                var change = untyped is not null && shown is not null ? desktop.Difference(untyped, shown) : 0.0;
+                var change = TypedAnswer(window, untyped, $"type-{x}-{y}");
 
-                foreach (var frame in new[] { untyped, shown })
+                if (untyped is not null)
                 {
-                    if (frame is not null)
-                    {
-                        File.Delete(frame);
-                    }
+                    File.Delete(untyped);
                 }
 
                 Note($"typed at {x} {y} answered {Fixed(change)}");
@@ -648,6 +644,28 @@ internal sealed unsafe partial class EditorInteraction
         }
 
         return Stopwatch.GetElapsedTime(begun).TotalSeconds;
+    }
+
+    private double TypedAnswer(string window, string? untyped, string name)
+    {
+        var begun = Stopwatch.GetTimestamp();
+        var change = 0.0;
+
+        while (untyped is not null && change < Enough && Stopwatch.GetElapsedTime(begun).TotalSeconds < TypingLimit)
+        {
+            Turn(10);
+            var shown = Look(window, name);
+
+            if (shown is null)
+            {
+                break;
+            }
+
+            change = desktop.Difference(untyped, shown);
+            File.Delete(shown);
+        }
+
+        return change;
     }
 
     private double Quiet(string window, double still)
