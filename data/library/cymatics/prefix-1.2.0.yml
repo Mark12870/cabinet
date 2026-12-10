@@ -1,7 +1,9 @@
-Revision: 6
+Revision: 7
 Runner: d2d1-dcomp-11.0-1386-p5
 Sync: fsync
 Winetricks: corefonts
+Env:
+  WINEDLLOVERRIDES=wpnapps=d
 Registry:
   HKCU\Software\Wine\Fonts\Replacements\Helvetica, Arial, sans-serif=Arial
   HKCU\Software\Wine\Fonts\Replacements\Inter=Arial
