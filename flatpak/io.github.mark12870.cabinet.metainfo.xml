@@ -46,6 +46,15 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.52.2" date="2026-12-10">
+      <description>
+        <p>Fix Cymatics Hub on the newer runner</p>
+        <ul>
+          <li>Cymatics Hub opens its window again; on the newer d2d1-dcomp runner it crashed on its first welcome notification</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.52.1" date="2026-12-10">
       <description>
         <p>Move Serum, Native Access, Plugin Alliance and LANDR to the newer runner</p>
