@@ -9,8 +9,6 @@ public sealed class TekturonScenario(TekturonScenario.Installed installed)
 
     private const string OutputVolume = "171 1069 122";
 
-    private static readonly (int Width, int Height) Editor = (1180, 381);
-
     private static readonly Dictionary<string, string> Bridges = new()
     {
         ["VST3"] = "D16 Group/Tekturon.vst3",
@@ -27,8 +25,8 @@ public sealed class TekturonScenario(TekturonScenario.Installed installed)
             $"{Id} declares {format}, which this scenario does not say how to find");
         var bridge = installed.Harness.Plugin(format, Bridges[format]);
 
-        D16.Evaluate(installed.Harness, bridge, Editor, D16.Wide);
-        var editor = installed.Harness.VerifyEditor(bridge, click: D16.ContinueEvaluation(Editor, D16.Wide), control: OutputVolume);
+        D16.Evaluate(installed.Harness, bridge);
+        var editor = installed.Harness.VerifyEditor(bridge, click: D16.ContinueEvaluation, control: OutputVolume);
         Assert.True(
             editor.Wine != "none" && editor.Wine == editor.Told,
             $"Wine places the editor at {editor.Wine} but was told {editor.Told}, so clicks land that far away");

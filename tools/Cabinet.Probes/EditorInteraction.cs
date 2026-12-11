@@ -130,7 +130,7 @@ internal sealed unsafe partial class EditorInteraction
             foreach (var line in typing)
             {
                 var at = Words(line[0]);
-                var (x, y) = (at[0], at[1]);
+                var (x, y) = FromCentre(found, at[0], at[1]);
                 var untyped = Look(window, $"type-{x}-{y}-still");
                 desktop.Run("xdotool", "mousemove", "--window", window, x, y, "click", "1");
 
@@ -154,7 +154,7 @@ internal sealed unsafe partial class EditorInteraction
                 typed = Math.Max(typed, change);
             }
 
-            foreach (var (x, y) in Pairs(click))
+            foreach (var (x, y) in Pairs(click).Select(at => FromCentre(found, at.X, at.Y)))
             {
                 var (unpressed, steady) = desktop.AwaitSteady(window, shots, "unpressed", () => Turn(10));
                 Note(steady ? $"steady before {x} {y}" : $"still changing before {x} {y}");
@@ -254,6 +254,12 @@ internal sealed unsafe partial class EditorInteraction
     private static string Fixed(double value) => value.ToString("F6", CultureInfo.InvariantCulture);
 
     private static string[] Words(string text) => text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+
+    private static (string X, string Y) FromCentre((int Left, int Top, int Width, int Height) editor, string x, string y) =>
+        (FromCentre(editor.Width, x), FromCentre(editor.Height, y));
+
+    private static string FromCentre(int size, string value) =>
+        value[0] is '+' or '-' ? Text(size / 2 + int.Parse(value, CultureInfo.InvariantCulture)) : value;
 
     private static IEnumerable<(string X, string Y)> Pairs(string[] values) =>
         Enumerable.Range(0, values.Length / 2).Select(index => (values[2 * index], values[2 * index + 1]));

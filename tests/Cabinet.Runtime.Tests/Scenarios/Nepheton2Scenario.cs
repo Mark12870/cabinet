@@ -7,8 +7,6 @@ public sealed class Nepheton2Scenario(Nepheton2Scenario.Installed installed)
 
     private const int Note = 36;
 
-    private static readonly (int Width, int Height) Editor = (1290, 971);
-
     private static readonly Dictionary<string, string> Bridges = new()
     {
         ["VST3"] = "D16 Group/Nepheton2.vst3",
@@ -25,8 +23,8 @@ public sealed class Nepheton2Scenario(Nepheton2Scenario.Installed installed)
             $"{Id} declares {format}, which this scenario does not say how to find");
         var bridge = installed.Harness.Plugin(format, Bridges[format]);
 
-        D16.Evaluate(installed.Harness, bridge, Editor, D16.Wide);
-        var editor = installed.Harness.VerifyEditor(bridge, controlsAreParameters: false, click: D16.ContinueEvaluation(Editor, D16.Wide));
+        D16.Evaluate(installed.Harness, bridge);
+        var editor = installed.Harness.VerifyEditor(bridge, controlsAreParameters: false, click: D16.ContinueEvaluation);
         Assert.True(
             editor.Wine != "none" && editor.Wine == editor.Told,
             $"Wine places the editor at {editor.Wine} but was told {editor.Told}, so clicks land that far away");

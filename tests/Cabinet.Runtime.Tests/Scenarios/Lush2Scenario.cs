@@ -9,8 +9,6 @@ public sealed class Lush2Scenario(Lush2Scenario.Installed installed)
 
     private const string InvertToggle = "552 600";
 
-    private static readonly (int Width, int Height) Editor = (1550, 945);
-
     private static readonly Dictionary<string, string> Bridges = new()
     {
         ["VST3"] = "D16 Group/Lush2.vst3",
@@ -27,9 +25,9 @@ public sealed class Lush2Scenario(Lush2Scenario.Installed installed)
             $"{Id} declares {format}, which this scenario does not say how to find");
         var bridge = installed.Harness.Plugin(format, Bridges[format]);
 
-        D16.Evaluate(installed.Harness, bridge, Editor, D16.Wide);
+        D16.Evaluate(installed.Harness, bridge);
         var editor = installed.Harness.VerifyEditor(
-            bridge, controlsAreParameters: false, click: D16.ContinueEvaluation(Editor, D16.Wide), press: InvertToggle);
+            bridge, controlsAreParameters: false, click: D16.ContinueEvaluation, press: InvertToggle);
         Assert.True(
             editor.Wine != "none" && editor.Wine == editor.Told,
             $"Wine places the editor at {editor.Wine} but was told {editor.Told}, so clicks land that far away");

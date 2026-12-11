@@ -7,9 +7,7 @@ public sealed class Phoscyon2Scenario(Phoscyon2Scenario.Installed installed)
 
     private const int Note = 48;
 
-    private static readonly D16.Dialog Dialog = new((55, 32), (143, 32), (66, -79), (66, -50), (159, -19));
-
-    private static readonly (int Width, int Height) Editor = (1180, 877);
+    private static readonly D16.Dialog Dialog = new("+55 +32", "+143 +32", "+66 -79", "+66 -50", "+159 -19");
 
     private static readonly Dictionary<string, string> Bridges = new()
     {
@@ -27,8 +25,8 @@ public sealed class Phoscyon2Scenario(Phoscyon2Scenario.Installed installed)
             $"{Id} declares {format}, which this scenario does not say how to find");
         var bridge = installed.Harness.Plugin(format, Bridges[format]);
 
-        D16.Evaluate(installed.Harness, bridge, Editor, Dialog);
-        var editor = installed.Harness.VerifyEditor(bridge, click: D16.ContinueEvaluation(Editor, Dialog));
+        D16.Evaluate(installed.Harness, bridge, Dialog);
+        var editor = installed.Harness.VerifyEditor(bridge, click: D16.ContinueEvaluation);
         Assert.True(
             editor.Wine != "none" && editor.Wine == editor.Told,
             $"Wine places the editor at {editor.Wine} but was told {editor.Told}, so clicks land that far away");

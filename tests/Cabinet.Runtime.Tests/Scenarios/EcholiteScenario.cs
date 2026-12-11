@@ -7,8 +7,6 @@ public sealed class EcholiteScenario(EcholiteScenario.Installed installed)
 
     private const string Mix = "FX";
 
-    private static readonly (int Width, int Height) Editor = (1180, 380);
-
     private static readonly Dictionary<string, string> Bridges = new()
     {
         ["VST3"] = "D16 Group/Echolite.vst3",
@@ -25,7 +23,7 @@ public sealed class EcholiteScenario(EcholiteScenario.Installed installed)
             $"{Id} declares {format}, which this scenario does not say how to find");
         var bridge = installed.Harness.Plugin(format, Bridges[format]);
 
-        D16.Activate(installed.Harness, bridge, Editor, D16.Wide);
+        D16.Activate(installed.Harness, bridge);
         var editor = installed.Harness.VerifyEditor(bridge);
         Assert.True(
             editor.Wine != "none" && editor.Wine == editor.Told,
