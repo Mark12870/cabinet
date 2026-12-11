@@ -201,6 +201,12 @@ jobs:
           } > diagnosis.md
           cat diagnosis.md >> "${GITHUB_STEP_SUMMARY}"
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: diagnosis
+          path: diagnosis.md
+          retention-days: 7
+
       - name: Email the full diagnosis
         env:
           GITHUB_TOKEN: ${{ github.token }}

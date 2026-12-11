@@ -35,8 +35,9 @@ internal static partial class ScenarioDiagnosis
         editor, requires more than one colour and clicks and drags in it to see it respond.
         Causes, in the order to suspect them: Cabinet or its probes (an exception from a probe, a
         failed C# assertion), a moved or changed vendor download or installer, the Wine runner or the
-        prefix, a flaky network or display. Wine's err:ole, RpcSs, wbemprox and win32k.sys lines appear in
-        passing runs too and prove nothing on their own.
+        prefix, a flaky network or display. A message saying the host was under load means the CI
+        machine was too slow for the probe: say that first. Wine's err:ole, RpcSs, wbemprox and
+        win32k.sys lines appear in passing runs too and prove nothing on their own.
         Say only what went wrong and exactly where: the step that failed, the file and line or the
         component, and the lines that show it, quoted. Do not suggest a fix or a next step. Say so when
         the evidence is not enough. Answer in at most fifteen lines of Markdown with no heading.
@@ -101,7 +102,7 @@ internal static partial class ScenarioDiagnosis
         {
             var entry = named[scenario];
             var found = Evidence(entry, formats, Path.Combine(artifact, "scenarios", Scenarios.Stem(entry), "artefacts"));
-            var label = $"`{Scenarios.Stem(entry)}` ({string.Join(", ", formats.Keys)})";
+            var label = $"`{Scenarios.Stem(entry)}` ({string.Join(", ", formats.Keys)}) in `{Path.GetFileName(Path.TrimEndingDirectorySeparator(artifact))}`";
             var exception = Signature(found);
             var key = exception.Length > 0 ? exception : label;
 

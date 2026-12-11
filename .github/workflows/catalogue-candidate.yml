@@ -12,6 +12,10 @@ on:
         description: Immutable candidate commit SHA
         type: string
         required: true
+      excluded:
+        description: Entry ids an earlier candidate refused and this batch leaves out
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -224,6 +228,64 @@ jobs:
           jq -e --arg head "$HEAD" --arg base "$BASE" '.sha == $head and (.parents | length) == 1 and .parents[0].sha == $base' <<< "$commit" >/dev/null
           gh api --method PATCH "repos/$GH_REPO/git/refs/heads/main" -f sha="$HEAD" -F force=false
           echo "promoted=true" >> "$GITHUB_OUTPUT"
+
+  propose-approved:
+    needs: [candidate, checks, build, candidate-runtime]
+    if: >-
+      always() && inputs.excluded == '' && needs.candidate.outputs.selection_json != ''
+      && needs.candidate.result == 'success' && needs.checks.result == 'success'
+      && needs.build.result == 'success' && needs.candidate-runtime.result == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: runtime-candidates
+          path: runtime
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Propose the approved entries again without the refused ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASE: ${{ needs.candidate.outputs.base }}
+          SELECTION: ${{ needs.candidate.outputs.selection_json }}
+        run: |
+          set -euo pipefail
+          [ -f runtime/TestResults/runtime.trx ] || exit 0
+          dotnet build tools/Cabinet.Ci --nologo -v q -o "${RUNNER_TEMP}/ci"
+          mapfile -t ids < <(jq -r '.[].id' <<< "$SELECTION")
+          approved=()
+          refused=()
+          for id in "${ids[@]}"; do
+            if dotnet "${RUNNER_TEMP}/ci/Cabinet.Ci.dll" scenario-approve runtime/TestResults/runtime.trx "$id"; then
+              approved+=("$id")
+            else
+              refused+=("$id")
+            fi
+          done
+          if [ "${#approved[@]}" -eq 0 ] || [ "${#refused[@]}" -eq 0 ]; then
+            echo '::notice::no subset of this batch passed on its own; the next discovery run retests it'
+            exit 0
+          fi
+          current=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')
+          if [ "$current" != "$BASE" ]; then
+            echo '::notice::main moved; the next discovery run retests every candidate'
+            exit 0
+          fi
+          gh workflow run catalogue-updates.yml --ref main -f exclude="${refused[*]}"
+          echo "::notice::proposing ${approved[*]} again without ${refused[*]}"
 
   publish:
     needs: [candidate, checks, build, runtime, candidate-runtime, release-gate, merge-candidate]

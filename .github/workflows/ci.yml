@@ -35,6 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       runtime: ${{ steps.decide.outputs.runtime }}
+      prefix-shards: ${{ steps.prefixes.outputs.shards }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,6 +60,29 @@ jobs:
             echo '::notice::only prose changed; the runtime suite has nothing to prove'
             echo 'runtime=false' >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Find the scenarios of every vendor whose prefix changed
+        id: prefixes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          shopt -s nullglob
+          before='${{ github.event.before }}'
+          scenarios=()
+          if git rev-parse --quiet --verify "${before}^{commit}" >/dev/null; then
+            for vendor in $(git diff --name-only "${before}" "${GITHUB_SHA}" -- 'data/library/*/prefix-*.yml' |
+                xargs -r -n1 dirname | sort -u); do
+              for entry in "${vendor}"/*.yml; do
+                id="$(basename "${entry}" .yml)"
+                [[ "${id}" == prefix-* ]] && continue
+                for file in $(grep -l "const string Id = \"${id}\";" tests/Cabinet.Runtime.Tests/Scenarios/*Scenario.cs); do
+                  scenarios+=("Cabinet.Runtime.Tests.Scenarios.$(basename "${file}" .cs)")
+                done
+              done
+            done
+          fi
+          shards="$(printf '%s\n' "${scenarios[@]}" | jq -R 'select(length > 0)' | jq -sc '[range(0; length; 15) as $at | .[$at:$at + 15]]
+            | to_entries | map({shard: .key, classes: (.value | join(" "))})')"
+          echo "shards=${shards}" >> "$GITHUB_OUTPUT"
 
   release-gate:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -108,6 +132,35 @@ jobs:
       rebuild_fixtures: ${{ inputs.rebuild_fixtures || false }}
       checkout_ref: ${{ github.sha }}
 
+  prefix-scenarios:
+    name: prefix scenarios ${{ matrix.shard }}
+    needs: scope
+    if: needs.scope.outputs.prefix-shards != '[]' && needs.scope.outputs.prefix-shards != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.scope.outputs.prefix-shards) }}
+    uses: ./.github/workflows/runtime.yml
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+    with:
+      suite: scenarios
+      scenarios: ${{ matrix.classes }}
+      artifact_name: runtime-prefixes-${{ matrix.shard }}
+      checkout_ref: ${{ github.sha }}
+    secrets:
+      EMAIL: ${{ secrets.EMAIL }}
+      PASSWORD: ${{ secrets.PASSWORD }}
+      DROPBOX: ${{ secrets.DROPBOX }}
+      USERNAME: ${{ secrets.USERNAME }}
+      NATIVE_ACCESS: ${{ secrets.NATIVE_ACCESS }}
+      PLUGIN_BOUTIQUE: ${{ secrets.PLUGIN_BOUTIQUE }}
+      WAVES: ${{ secrets.WAVES }}
+      EMAIL_IMAP_HOST: ${{ vars.EMAIL_IMAP_HOST }}
+      EMAIL_IMAP_PASSWORD: ${{ secrets.EMAIL_IMAP_PASSWORD }}
+
   fixtures:
     needs: [scope, build]
     if: >-
@@ -122,12 +175,13 @@ jobs:
       checkout_ref: ${{ github.sha }}
 
   publish:
-    needs: [checks, build, runtime, release-gate]
+    needs: [checks, build, runtime, prefix-scenarios, release-gate]
     if: >-
       always() && needs.checks.result == 'success' && needs.release-gate.result == 'success'
       && needs.release-gate.outputs.publish == 'true'
       && (needs.release-gate.outputs.release != 'true'
-      || (needs.build.result == 'success' && needs.runtime.result == 'success'))
+      || (needs.build.result == 'success' && needs.runtime.result == 'success'
+      && (needs.prefix-scenarios.result == 'success' || needs.prefix-scenarios.result == 'skipped')))
     uses: ./.github/workflows/publish.yml
     permissions:
       actions: read

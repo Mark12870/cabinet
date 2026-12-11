@@ -28,15 +28,14 @@ description: Write, run or debug an end-to-end runtime scenario for one Cabinet 
       "$ROOT/tmp/scenarios/<id>/home/.vst/cabinet/windows"
    ```
 
-4. Run the scenario on its own:
+4. Run the scenario on its own, or several together:
 
    ```sh
-   toolbox run --container cabinet-runtime nice \
-     dotnet build tests/Cabinet.Runtime.Tests --nologo -m:1 -p:BuildInParallel=false
-   toolbox run --container cabinet-runtime nice \
-     dotnet test --project tests/Cabinet.Runtime.Tests --no-build \
-     --filter-class '*<Entry>Scenario'
+   scripts/run-scenarios.sh <Entry>Scenario [<Other>Scenario...]
    ```
+
+   It builds, forwards every `CABINET_RUNTIME_*` and `CABINET_TRY_*` variable into the Toolbox, stops below 8 GB
+   free, and prints the failed tests and totals.
 
    Run it in the background and wait for the completion event instead of polling. Each run downloads and installs the
    entry into a fresh home, once for the whole class. Set `CABINET_RUNTIME_REUSE_HOMES=1` on every run while you
@@ -72,7 +71,14 @@ description: Write, run or debug an end-to-end runtime scenario for one Cabinet 
       positions, on `VerifyEditor` and on `Play` alike; `click.log` beside
       `render.log` shows where each press landed.
 
-6. When a case fails, read that format's artefacts in `$A/editor/<format>/` and `$A/audio/<format>/`
+6. For a failed `Plugins` run, read its diagnosis first, then download only the `runtime-N` shards it names:
+
+   ```sh
+   gh run download <run> -n diagnosis
+   gh run download <run> -n runtime-<N> -D runtime-<N>
+   ```
+
+   When a case fails, read that format's artefacts in `$A/editor/<format>/` and `$A/audio/<format>/`
    before changing anything. `yabridge.log`, `probe.log`, the captures and `render.log` hold the evidence. If the render
    exits with 139 (a segfault), rerun just that probe under
    `gdb -batch -ex run -ex bt` in the Toolbox. Use the scenario home and the environment that

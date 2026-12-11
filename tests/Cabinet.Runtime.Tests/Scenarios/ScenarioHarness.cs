@@ -453,7 +453,7 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         var reaction = Number(found, 4);
         var noise = Number(found, 5);
         Assert.True(colours >= 16, $"the editor held only {colours} colours: {result.Said}");
-        Assert.True(reaction >= 0.0005 && reaction > noise, $"the editor did not react: {result.Said}");
+        Assert.True(reaction >= 0.0005 && reaction > noise, $"the editor did not react{UnderLoad(found)}: {result.Said}");
         Assert.Equal("0", found.Groups[11].Value);
         Assert.Equal("yes", found.Groups[13].Value);
         Assert.True(
@@ -723,6 +723,16 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
 
     private static double Number(Match found, int group) =>
         double.Parse(found.Groups[group].Value, CultureInfo.InvariantCulture);
+
+    private static string UnderLoad(Match found)
+    {
+        var slowest = Math.Max(Number(found, 7), Number(found, 10)) / 1000;
+        return slowest > SlowHostSeconds
+            ? string.Create(CultureInfo.InvariantCulture, $" while the host was under load ({slowest:F0} s to open or shut the editor)")
+            : "";
+    }
+
+    private const double SlowHostSeconds = 10;
 }
 
 internal sealed record ScenarioProcessResult(int ExitCode, string Output, string Error)

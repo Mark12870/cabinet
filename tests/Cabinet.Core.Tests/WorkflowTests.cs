@@ -156,6 +156,7 @@ public class WorkflowTests
         Assert.Contains("echo '## AI summary'", diagnose, StringComparison.Ordinal);
         Assert.Contains("cat diagnosis.md >> \"${GITHUB_STEP_SUMMARY}\"", diagnose, StringComparison.Ordinal);
         Assert.Contains("scripts/email-diagnosis.sh diagnosis.md", diagnose, StringComparison.Ordinal);
+        Assert.Contains("name: diagnosis\n          path: diagnosis.md", diagnose, StringComparison.Ordinal);
         Assert.DoesNotContain(Plugins, line => line.Contains("gh issue", StringComparison.Ordinal));
         Assert.DoesNotContain(Plugins, line => line.Trim() == "issues: write");
     }
@@ -325,6 +326,36 @@ public class WorkflowTests
         Assert.Contains(propose, line => line.Trim() == "actions: write");
         Assert.Contains(propose, line => line.Trim() == "contents: write");
         Assert.Contains(propose, line => line.Trim() == "pull-requests: write");
+    }
+
+    [Fact]
+    public void APrefixChangeRunsItsVendorsScenariosBeforeAReleasePublishes()
+    {
+        var scope = Job(Ci, "scope");
+        var scenarios = Job(Ci, "prefix-scenarios");
+        var publish = Job(Ci, "publish");
+
+        Assert.Contains(scope, line => line.Contains("-- 'data/library/*/prefix-*.yml'", StringComparison.Ordinal));
+        Assert.Contains(scenarios, line => line.Contains("include: ${{ fromJSON(needs.scope.outputs.prefix-shards) }}", StringComparison.Ordinal));
+        Assert.Contains(scenarios, line => line.Trim() == "suite: scenarios");
+        Assert.Contains(publish, line => line.Contains("needs: [checks, build, runtime, prefix-scenarios, release-gate]", StringComparison.Ordinal));
+        Assert.Contains(publish, line => line.Contains("needs.prefix-scenarios.result == 'success' || needs.prefix-scenarios.result == 'skipped'", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ARefusedEntryIsLeftOutOfTheNextBatchRatherThanHoldingBackTheRest()
+    {
+        var retry = Job(Candidate, "propose-approved");
+        var discover = Job(Repo.Lines(".github/workflows/catalogue-updates.yml"), "discover");
+
+        Assert.Contains(retry, line => line.Contains("needs.candidate-runtime.result == 'failure'", StringComparison.Ordinal));
+        Assert.Contains(retry, line => line.Contains("inputs.excluded == ''", StringComparison.Ordinal));
+        Assert.Contains(retry, line => line.Contains("scenario-approve runtime/TestResults/runtime.trx \"$id\"", StringComparison.Ordinal));
+        Assert.Contains(retry, line => line.Contains("gh workflow run catalogue-updates.yml --ref main -f exclude=\"${refused[*]}\"", StringComparison.Ordinal));
+        Assert.DoesNotContain(retry, line => line.Contains("contents: write", StringComparison.Ordinal));
+        Assert.Contains(discover, line => line.Contains("EXCLUDE: ${{ inputs.exclude }}", StringComparison.Ordinal));
+        Assert.Contains(Repo.Lines(".github/workflows/catalogue-updates.yml"), line => line.Trim() == "-f excluded=\"$EXCLUDED\"");
+        Assert.Contains(discover, line => line.Contains("[[ \"$EXCLUDE\" =~ ^([a-z0-9]+(-[a-z0-9]+)*( |$))*$ ]]", StringComparison.Ordinal));
     }
 
     [Fact]
