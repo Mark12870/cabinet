@@ -118,3 +118,11 @@ WebView's Local Storage, as `user` for `bpaccess.pluginboutique.com`, holding a 
 that does not change with use. `PLUGIN_BOUTIQUE` in `secrets.env` and the secrets holds that
 `Local Storage/leveldb` directory as a tar.gz rooted at `leveldb/`, base64-encoded on one line. To
 renew it, sign in by hand in a scenario install, close the app and pack the same directory again.
+
+Auto-Tune Central signs in to an Antares account under the same `EMAIL` and `PASSWORD`, typed into
+its own form through `send-input`, with Remember Me ticked so the next start is signed in. The
+usage-analytics question and the first-run survey were answered once for the account and do not come
+back; the licence agreement comes back with every new sign-in. The Antares account is linked to the
+test iLok account, whose User ID is `USERNAME` and whose password is `PASSWORD`: linking is stored on
+the Antares account, so it was authorised once on ilok.com and every sign-in comes back linked. The
+account owns no product, so the scenario stops at the Plugins page's empty licence lists.

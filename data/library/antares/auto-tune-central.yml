@@ -1,0 +1,28 @@
+Name: Auto-Tune Central
+Kind: windows
+Category: Manager
+Summary: Antares' plugin installer
+Developer: Antares Audio Technologies
+Version: 2.1.1
+Licence: Freeware
+Licensing:
+  The app is free and signs in to an Antares account. Trials, purchases and
+  Auto-Tune Unlimited subscription content on that account install through
+  it and activate through a linked free iLok account.
+Formats: VST3
+Homepage: https://www.antarestech.com/software-download
+Source: download
+Url: https://antares.sfo2.cdn.digitaloceanspaces.com/auto-tune-central/auto-update/win/Auto_Tune_Central_2.1.1_x64_x8022.exe
+Sha256: 6ac56ff48ad1fe580889eba4ed0a7e5e4d2a4b24a8cf65c2426c6bccd5424903
+Launch: C:\Program Files\Auto-Tune Central\Auto-Tune Central.exe
+VersionFile: C:\Program Files\Auto-Tune Central\Auto-Tune Central.exe
+LaunchArgs:
+  --no-sandbox
+  --disable-gpu
+Scheme: auto-tune-central
+Script: antares.sh
+Description:
+  Antares' vocal processors: Auto-Tune Pro, Artist, Access and EFX+ for
+  pitch correction and the Auto-Tune effect, Harmony Engine for vocal
+  harmonies, the Vocodist vocoder, and the Vocal EQ, Compressor, De-Esser and Reverb
+  channel plugins.

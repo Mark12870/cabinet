@@ -77,6 +77,7 @@ notices are in `data/library/klevgrand/klevgrand-helper-runtime.txt`; the archiv
 | mtm-installer-manager | captured here, from Installer Manager 1.0.22 at its first-run licence agreement in an isolated prefix; its icon is the 256px app icon in `Installer Manager.exe` |
 | plugin-boutique-app | captured here, from Plugin Boutique App 1.0.0 in an isolated prefix; its icon is the 256px app icon in `Plugin Boutique.exe` |
 | ujam-app | captured here, from UJAM App 1.2.13 in an isolated prefix; its icon is the UJAM wordmark below, since `UJAM.exe` carries only Electron's default icon |
+| auto-tune-central | captured here, from Auto-Tune Central 2.1.1 in an isolated prefix, its sign-in page with the menu bar cropped off; its icon is the app icon packed in its `resources/app.asar` |
 | powair, auto-align-2, auto-align-post-2, drum-leveler, pi, radical1, surfereq-2 | Sound Radix's product pages, `soundradix.com/products/<product>/`, `_app/immutable/assets/` — `product-v1.CyTGZy4m.webp`, `product-v2.BXmp-aH4.webp`, `product-v2.XV_D5ZqJ.webp`, `product-v1.C1uQelmJ.webp`, `product-v1.DbOUfwUW.webp`, `product-v1.sItLKxJc.webp`, `product-v2.DFJxm3b3.webp`, each the plugin's interface; each icon is a crop of its screenshot |
 | dseq3 | TBProAudio's product page, `tbproaudio.de/assets/content/screenshots/dseq3_bign.png`, the plugin's interface; its icon is the mark from `tbproaudio.de/assets/content/logos/dseq_logo.png` |
 | tbpavolume, tbpameter, gsatplus, dpmeter5, stilt2, isol8, mvmeter2 | TBProAudio's product pages, `tbproaudio.de/assets/content/screenshots/` — `TBPAVolume_bign.png`, `TBPAMeter_bign.png`, `gsatplus_bign.png`, `dpmeter5_bign.png`, `stiltv2_bign.png`, `isol8_bign.png`, `mvmeter2_bign.png`, each the plugin's interface; each icon is a crop of its screenshot |
@@ -136,6 +137,7 @@ notices are in `data/library/klevgrand/klevgrand-helper-runtime.txt`; the archiv
 | minimal-audio | the official vector signet at `minimal.audio/assets/shared/favicons/favicon-af14aa2427911958c2156eff3170eb519d0528f6972b4585b0edcea6e70c4b18.svg`, recoloured ivory on a black tile for contrast in both themes |
 | plugin-boutique | the signet `pluginboutique.com/vite/assets/signet-mfG32Rpj.svg`, its dark tile made black and its note ivory, as Minimal Audio's, for contrast in both themes |
 | ujam | the ujam wordmark, the vector logo inlined in `ujam.com`'s navigation bar, `#283146` on transparent, recoloured white |
+| antares | the AutoTune wave mark, keyed out of Auto-Tune Central's own app icon, `#17181a` on `#00ffd8`, recoloured white |
 | adam-szabo | the AS mark from the site header `adamszabo.com/wordpress/wp-content/uploads/2020/08/adam_logo.png`, cut out along its own transparency, upscaled and smoothed |
 | mastering-the-mix | the headphone mark from the official logo, `masteringthemix.com/cdn/shop/files/Mastering_The_Mix_2026_LOGO_PNG_Black.png`, cropped from its wordmark, keyed off white and recoloured white |
 | sonible | the bubbles of the brand's `sonible_Logo_white.svg`, as `sonible.com/app/themes/love-it/dist/assets/img/favicon.svg` serves them; its grey dots recoloured white, the brand green kept |
