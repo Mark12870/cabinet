@@ -6,7 +6,8 @@ using Cabinet.Core.Tests;
 namespace Cabinet.Runtime.Tests.Scenarios;
 
 internal sealed class Manager(
-    Process launch, Display display, string shots, Func<Task<ScenarioProcessResult>> stop) : IDisposable
+    Process launch, Display display, string shots, List<string> typedFields, Func<Task<ScenarioProcessResult>> stop)
+    : IDisposable
 {
     private const double Likeness = 0.05;
 
@@ -76,7 +77,10 @@ internal sealed class Manager(
         Thread.Sleep(Beat);
         Xdotool("key", "ctrl+a", "BackSpace");
         Run("xdotool", text, "type", "--file", "-");
+        typedFields.AddRange(text.Length > 0 ? [FieldAround(x, y)] : []);
     }
+
+    public static string FieldAround(int x, int y) => $"{x - 220},{y - 28} {x + 220},{y + 28}";
 
     public void Press(string key) => Xdotool("key", key);
 
@@ -90,7 +94,8 @@ internal sealed class Manager(
         var raw = Path.Combine(shots, $"{++taken:00}-{name}.xwd");
         var png = Path.ChangeExtension(raw, ".png");
         Run("xwd", null, "-id", window, "-silent", "-out", raw);
-        Run("magick", null, [raw, .. hidden.Length > 0 ? ["-fill", "black", "-draw", $"rectangle {hidden}"] : Array.Empty<string>(), png]);
+        var covered = typedFields.Prepend(hidden).Where(region => region.Length > 0).Select(region => $"rectangle {region}");
+        Run("magick", null, [raw, .. covered.SelectMany(rectangle => new[] { "-fill", "black", "-draw", rectangle }), png]);
         File.Delete(raw);
         return png;
     }

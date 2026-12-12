@@ -44,7 +44,8 @@ the name or the structure instead. Anything that genuinely will not fit there is
   prefix. `msi-shim/` is the only C, and `Scenarios/RenderTake.lua`, the REAPER ReaScript the ARA
   scenarios run, the only Lua. Application code and tests are C#.
 - `tools/` (`Tools.slnx`) holds what never ships: `Cabinet.Ci` for the CI reports, `Cabinet.Probes` for the runtime
-  tests' Carla and lock probes, and `wine-probes`. Nothing in it reaches the Flatpak.
+  tests' Carla and lock probes and for helpers that open up a vendor app, such as `asar-extract`, and
+  `wine-probes`. Nothing in it reaches the Flatpak.
 - `msi-shim/` is a 32-bit C DLL built with the SDK's LLVM (clang, lld-link), with no C runtime. It stands in for
   Wine's msi.dll only in Kontakt 8's installer, whose Windows Installer call wedges under Wine, and forwards everything
   else to the runner's own msi.dll. Keep it that narrow.

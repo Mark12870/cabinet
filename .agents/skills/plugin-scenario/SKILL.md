@@ -41,6 +41,13 @@ description: Write, run or debug an end-to-end runtime scenario for one Cabinet 
    entry into a fresh home, once for the whole class. Set `CABINET_RUNTIME_REUSE_HOMES=1` on every run while you
    iterate: the next run skips the install when the kept home already holds the entry.
 
+   To find a manager's path through sign-in, dialogs and installs, explore it in a home kept with
+   `CABINET_RUNTIME_KEEP_HOMES=1` through `scripts/scenario-drive.sh <id> start <id>`, then `shot`, `click`,
+   `type` (text on stdin, through Wine's own input) and `stop`. Each action takes seconds and the app stays open
+   between them; write the scenario once the path is known. An Electron manager builds its sign-in and link URLs
+   in its own code: `dotnet run --project tools/Cabinet.Probes -- asar-extract` on its `resources/app.asar`
+   and search the extracted `build/main` script.
+
 5. Set the audio floors from a measured run, not a guess. Start with loose floors and read each format's `render.log`,
    `parameters.txt` and `output.wav`:
 

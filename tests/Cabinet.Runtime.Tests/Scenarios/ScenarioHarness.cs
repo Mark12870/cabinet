@@ -29,6 +29,7 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
     private readonly string root = Path.Combine(RuntimeTestEnvironment.TemporaryDirectory, "scenarios", entry.Id);
     private static readonly HashSet<int> Slots = [];
     private int slot = -1;
+    private List<string> typedFields = [];
     private string socket = "";
 
     public string Artefacts => Path.Combine(root, "artefacts");
@@ -146,10 +147,12 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         Directory.CreateDirectory(shots);
         var info = Prepared("flatpak", Cabinet("launch"), display);
         var launch = Process.Start(info) ?? throw new InvalidOperationException("could not launch the manager");
+        typedFields = [];
         return new Manager(
             launch,
             display,
             shots,
+            typedFields,
             () => Run("flatpak", Cabinet("stop"), display, ProbePatience));
     }
 
@@ -199,6 +202,7 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
                 display,
                 ProbePatience);
             Assert.True(result.ExitCode == 0, result.Said);
+            typedFields.AddRange(text.Length > 0 ? [Manager.FieldAround(x, y)] : []);
         }
         finally
         {

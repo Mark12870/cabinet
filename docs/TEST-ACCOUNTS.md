@@ -1,7 +1,19 @@
 # Test accounts
 
 Scenarios for entries behind a vendor account sign in with a shared test account, or restore a
-session it saved.
+session it saved. `secrets.env` and the repository secrets hold these keys:
+
+| Key | What it holds |
+| --- | --- |
+| `EMAIL` | the shared test account's address, used by most vendor accounts and as the inbox for mailed codes |
+| `PASSWORD` | the shared test account's password at every vendor, iLok included |
+| `USERNAME` | the shared account's user name, for vendors that sign in by name: IK Multimedia and iLok |
+| `EMAIL_IMAP_HOST` | the IMAP server of `EMAIL`'s inbox, a repository variable on CI |
+| `EMAIL_IMAP_PASSWORD` | an app password for that inbox |
+| `DROPBOX` | the read-only link to the shared Dropbox folder of installers |
+| `NATIVE_ACCESS` | a saved Native Access session |
+| `PLUGIN_BOUTIQUE` | a saved Plugin Boutique session |
+| `WAVES` | a saved Waves Central session |
 
 Vendors that limit an account's devices count a computer by what Wine reports for it, so every run
 is one of two computers. The Plugins workflow starts its container as `ci` with the MAC

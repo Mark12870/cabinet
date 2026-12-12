@@ -3,6 +3,7 @@ using Cabinet.Probes;
 return args switch
 {
     ["hold-lock", var path] => HoldLock(path),
+    ["asar-extract", var archive, var destination] => Asar.Extract(archive, destination),
     ["audio-render", .. var rest] when rest.Length == 9 => AudioRender.Run(rest),
     ["editor-geometry", var prefix, var plugin, var format, var log] => EditorGeometry.Run(prefix, plugin, format, log),
     ["editor-popup", var prefix, var plugin, var format, var log, .. var rest] when rest.Length == 5 =>
@@ -25,7 +26,7 @@ static int HoldLock(string path)
 static int Usage()
 {
     Console.Error.WriteLine(
-        "usage: Cabinet.Probes hold-lock PATH | audio-render ARGS… | editor-popup CARLA PLUGIN FORMAT LOG SHOTS X Y AWAY_X AWAY_Y "
+        "usage: Cabinet.Probes hold-lock PATH | asar-extract ARCHIVE DESTINATION | audio-render ARGS… | editor-popup CARLA PLUGIN FORMAT LOG SHOTS X Y AWAY_X AWAY_Y "
         + "| editor-geometry|editor-interaction|editor-play CARLA PLUGIN FORMAT LOG …");
     return 2;
 }

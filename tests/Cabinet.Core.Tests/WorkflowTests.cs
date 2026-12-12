@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Cabinet.Core;
 
 namespace Cabinet.Core.Tests;
@@ -22,6 +23,19 @@ public class WorkflowTests
 
         Assert.Equal(2, started.Count);
         Assert.All(started, line => Assert.Contains("--hostname ci --mac-address 02:00:00:ca:b1:01 ", line, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void EveryScenarioSecretIsDescribedWithTheTestAccounts()
+    {
+        var written = Regex.Matches(Driver, "([A-Z_]+)=%s").Select(match => match.Groups[1].Value).Order();
+        var described = Repo.Lines("docs/TEST-ACCOUNTS.md")
+            .Select(line => Regex.Match(line, "^\\| `([A-Z_]+)` \\|"))
+            .Where(match => match.Success)
+            .Select(match => match.Groups[1].Value)
+            .Order();
+
+        Assert.Equal(written, described);
     }
 
     [Fact]

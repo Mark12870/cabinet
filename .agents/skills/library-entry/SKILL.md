@@ -89,7 +89,7 @@ ships one binary that is a VST3 for every product and also a CLAP for two of the
 
 Write `Summary`, `Description` and `Licensing` by the rules in [`TEXTS.md`](TEXTS.md).
 
-**5. Decide the four fields that are judgements.** Everything above is a lookup; these are
+**5. Decide the prefix settings.** Everything above is a lookup; these are
 decisions, and getting one wrong shows up much later as a plugin that installs and then cannot
 be used. For a Windows entry they go in the vendor's `prefix-<version>.yml`, never in the entry,
 which may carry none of them, nor a `Prefix:`: the prefix is named after the vendor directory,
@@ -116,6 +116,16 @@ key, and start it at `Revision: 1`. Raise `Revision` when you edit that file; ad
   line under a bare `Env:` for several. Cabinet sets it on the prefix before the installer runs,
   so it reaches the install too. Prefer it to a script writing
   `HKCU\Software\Wine\DllOverrides`.
+- **`Ilok: true`** when the vendor licenses through PACE's iLok: Cabinet installs iLok License
+  Manager and fails the install unless its service runs. A manager that installs License Support
+  itself then finds it already there.
+- **`WebView2: true`** when the installer or app embeds Edge WebView2.
+- **`Winetricks: verb, verb`** for a Windows component the software needs, such as `powershell`,
+  `corefonts` or `vcrun2022`.
+- **`Registry:`** for `HKCU` or `HKLM` values the software reads, one `KEY\NAME=DATA` a line.
+- **`Desktop: true`** for a Wine virtual desktop, when windows misplace or lose input without one.
+- `SettingKeys` in `src/Cabinet.Library/LibraryEntryParser.cs` lists every prefix key; weigh each
+  one against the vendor's software before settling the file.
 - Put whatever the prefix should hold in a config key rather than the script: `library update`
   re-applies a changed key to installed prefixes, and a script never runs again. A script keeps
   only the steps that depend on what its install did.
@@ -132,6 +142,9 @@ the plugin's own artwork.
 magick shot.jpg -strip -resize '1000x600>' -quality 80 data/library/<vendor>/<id>.jpg
 magick shot.jpg -strip -gravity center -crop 1:1 +repage -resize 192x192 data/library/<vendor>/<id>.png
 ```
+
+An Electron app keeps its icon inside `resources/app.asar`; take it out with
+`dotnet run --project tools/Cabinet.Probes -- asar-extract <app.asar> <dir>`.
 
 Take the logo from the highest-quality image the vendor publishes, preferably one without a background; key out a
 background where there is one, and recolour the mark (usually to white) where it lacks contrast against `#222226`.
@@ -168,8 +181,10 @@ run warns about it.
 
 **9. Prove it works.** The entry is done when its scenario's editor and audio probes pass locally
 on a licensed or trial copy, as `plugin-scenario` runs them; a plugin that installs but whose
-editor cannot be clicked is a broken entry. Name every format or plugin you left unproven in the
-hand-over.
+editor cannot be clicked is a broken entry. A manager entry is done when its scenario installs a
+plugin through the manager and that plugin passes the same probes. Name every format or plugin you
+left unproven in the hand-over, and for each the blocker that stopped it, such as a trial behind a
+card.
 
 **10. Install it.** Build the Flatpak and install it to the host as `build-and-test` describes.
 
