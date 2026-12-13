@@ -328,6 +328,23 @@ modules:
       - type: dir
         path: ../msi-shim
 
+  # Roland Cloud Manager's licence service serves TLS through Qt's Schannel backend, whose
+  # server side Wine cannot run. Qt's own OpenSSL backend, from the same Qt release, can.
+  - name: qt-openssl-backend
+    buildsystem: simple
+    build-commands:
+      - 7z e qtbase.7z plugins/tls/qopensslbackend.dll
+      - install -Dm644 qopensslbackend.dll ${FLATPAK_DEST}/share/cabinet/library/roland/qopensslbackend.dll
+      - install -Dm644 lgpl-3.0.txt ${FLATPAK_DEST}/share/licenses/io.github.mark12870.cabinet/qt/lgpl-3.0.txt
+    sources:
+      - type: file
+        url: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6112/qt6_6112_msvc2022_64/qt.qt6.6112.win64_msvc2022_64/6.11.2-0-202608131017qtbase-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z
+        sha256: fd984b7264361b4dd3fd2a417702ca1258e4086268f2ee6a69b9a393d9c3f6bb
+        dest-filename: qtbase.7z
+      - type: file
+        url: https://www.gnu.org/licenses/lgpl-3.0.txt
+        sha256: e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118
+
   - name: winetricks
     buildsystem: simple
     build-commands:

@@ -1,9 +1,20 @@
 {
-  "entries": [],
-  "blocked": [
+  "entries": [
     {
       "id": "roland-cloud-manager",
-      "reason": "Official 3.1.26 release notes exist, but both HEAD and GET requests to the download endpoint redirect to the versionless product page; no immutable installer URL was found. The versioned 3.1.25 asset is not newer."
+      "path": "roland/roland-cloud-manager.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.RolandCloudManagerScenario",
+      "allowedDownloadHosts": [
+        "business-management-svc.roland.com",
+        "rcm-instruments-prod.s3.us-west-2.amazonaws.com"
+      ],
+      "source": {
+        "type": "document",
+        "pageUrl": "https://business-management-svc.roland.com/api/HomePage/download-page",
+        "releaseRegex": "(?<url>https://business-management-svc\\.roland\\.com/api/rcm-installers/download\\?fileName=Roland-Cloud-Manager-Installer-(?<major>[0-9]+)-(?<minor>[0-9]+)-(?<patch>[0-9]+)\\.exe)",
+        "downloadRegex": "^https://business-management-svc\\.roland\\.com/api/rcm-installers/download\\?fileName=Roland-Cloud-Manager-Installer-(?<major>[0-9]+)-(?<minor>[0-9]+)-(?<patch>[0-9]+)\\.exe$"
+      }
     }
-  ]
+  ],
+  "blocked": []
 }

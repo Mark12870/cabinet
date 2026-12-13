@@ -16,6 +16,11 @@ installer). Runners 9.21 and 11.0 failed identically, so none of this is runner-
   swallows it. Started with its working directory on `Z:` (the Unix `/`), Qt6Gui finds
   `/.flatpak-info`, puts `xdgdesktopportal` first, gets a bare `QPlatformTheme`, and
   `QWindowsTheme::instance()` is NULL. `QT_QPA_PLATFORMTHEME=windows` fixes it.
+- **A Qt TLS server fails every handshake with `SslInternalError`** when Qt runs on its Schannel
+  backend: Wine ignores `PFXImportCertStore`'s `PKCS12_ALWAYS_CNG_KSP`, and Schannel never gets
+  as far as `AcceptSecurityContext`. Clients are unaffected. Qt prefers its OpenSSL backend, so
+  `tls/qopensslbackend.dll` from the app's exact Qt release fixes it where the app ships
+  OpenSSL's own DLLs.
 - **Wine never passes `QT_*` variables into the Windows environment.** Declare them as
   `WINEQT_<name>` and they arrive as `QT_<name>`; `cabinet run <prefix> wine cmd /c set` shows it.
   `CatalogueTests.AQtVariableIsDeclaredUnderTheNameWinePassesToWindows` guards the catalogue.

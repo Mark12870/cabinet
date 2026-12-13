@@ -485,6 +485,20 @@ public class ManifestTests
     }
 
     [Fact]
+    public void EveryFileALibraryScriptTakesFromBesideItselfIsShipped()
+    {
+        var missing = Directory.GetFiles(Repo.Path("data/library"), "*.sh", SearchOption.AllDirectories)
+            .SelectMany(script => Regex.Matches(File.ReadAllText(script), @"\$\(dirname ""\$0""\)/([\w.-]+)")
+                .Select(match => (Vendor: Path.GetFileName(Path.GetDirectoryName(script)!), File: match.Groups[1].Value)))
+            .Where(taken => !File.Exists(Repo.Path($"data/library/{taken.Vendor}/{taken.File}"))
+                && !Lines.Any(line => line.Contains(
+                    $"${{FLATPAK_DEST}}/share/cabinet/library/{taken.Vendor}/{taken.File}", StringComparison.Ordinal)))
+            .Select(taken => $"{taken.Vendor}/{taken.File}");
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
     public void TheOfflineSourcesCarryEveryRuntimePackAtThePinnedRuntime()
     {
         var pinned = XDocument.Load(Repo.Path("src/Directory.Build.props"))
