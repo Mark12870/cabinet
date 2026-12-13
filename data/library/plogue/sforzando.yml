@@ -1,0 +1,19 @@
+Name: sforzando
+Kind: windows
+Category: Sampler
+Summary: SFZ 2.0 sample player
+Developer: Plogue
+Version: 1.982
+Licence: Freeware
+Formats: VST3, VST2, CLAP
+Homepage: https://www.plogue.com/products/sforzando.html
+Source: download
+Url: https://sforzando.s3.us-east-1.amazonaws.com/WIN_sforzando_v1.982.exe
+Sha256: c8a948750333642eae0a23852d245171af1bb4c9f4b6990654e131ee258ce997
+Script: plogue.sh
+Description:
+  Plays instruments written in SFZ, the open text format that maps sample
+  recordings to keys, velocities and controls. It holds one instrument,
+  with no effects or mixer: every change is made in the SFZ file. SF2, DLS
+  and acidized WAV files dropped on it are converted to SFZ. Plogue's ARIA
+  engine runs it.

@@ -21,7 +21,7 @@ with immutable Linux systems like Fedora Silverblue in mind.
 <td>Digital Suburban (Dexed)<br>Madrona Labs<br>Surge Synth Team (Surge XT)<br>u-he<br>Vital Audio<br>Xfer Records (Serum)</td>
 <td>Adam Szabo (Solaris)<br>Auburn Sounds<br>Audiority (GrainSpace)<br>Baby Audio (Humanoid)<br>Celemony (Melodyne)<br>D16 Group<br>FabFilter<br>LANDR (Mastering Pro)<br>sonible<br>Sound Radix<br>Soundtoys<br>TAL Software<br>TBProAudio<br>Valhalla DSP<br>Zynaptiq</td>
 <td>Line 6 (Helix Native, Helix Stadium Native)<br>Neural Amp Modeler<br>Neural DSP</td>
-<td>Decent Samples<br>Decomposer (Sitala)<br>DrumGizmo<br>Manda Audio (MT Power Drum Kit)<br>Modartt (Pianoteq)<br>Novation (Play)<br>Sonic Academy (KICK 3)</td>
+<td>Decent Samples<br>Decomposer (Sitala)<br>DrumGizmo<br>Manda Audio (MT Power Drum Kit)<br>Modartt (Pianoteq)<br>Novation (Play)<br>Plogue (sforzando)<br>Sonic Academy (KICK 3)</td>
 </tr>
 </table>
 

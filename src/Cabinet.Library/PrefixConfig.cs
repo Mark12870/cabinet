@@ -53,7 +53,7 @@ public sealed record PrefixConfig(
         }
 
         private static IReadOnlyList<long> Numbers(string? version) =>
-            [.. (version ?? "")
+            [.. (version ?? "").TrimStart('v', 'V')
                 .Split(['.', '-', '_', ' '], StringSplitOptions.RemoveEmptyEntries)
                 .Select(part => long.TryParse(new string([.. part.TakeWhile(char.IsAsciiDigit)]), out var number)
                     ? number

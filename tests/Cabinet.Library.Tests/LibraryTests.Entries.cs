@@ -150,6 +150,7 @@ public partial class LibraryTests
     [InlineData("1.0.9", "1.0")]
     [InlineData("5.04.02006", "5.4.2")]
     [InlineData("9", "5.4.2")]
+    [InlineData("v5.4.2", "5.4.2")]
     public void AVersionGetsTheHighestConfigAtOrBelowIt(string version, string chosen)
     {
         Assert.Equal(chosen, PrefixConfig.For(TwoConfigs, version).Version);

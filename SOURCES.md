@@ -90,6 +90,7 @@ notices are in `data/library/klevgrand/klevgrand-helper-runtime.txt`; the archiv
 | atoms, ba-1, comeback-kid, crystalline, grainferno, hyperwarp, i-heart-ny, ihny-2, parallel-aggressor, smooth-operator-pro, spaced-out, subculture, super-vhs, taip, tekno, transit-2 | captured here, each from the plugin's editor bridged in its scenario's isolated prefix after the trial notice was dismissed, its window edge trimmed; each icon is the product's icon from Baby Audio's site, `cdn.prod.website-files.com/687ee2fa7f073e59ed93f259/`, the same `<name> Icon.avif` files as Humanoid's, with `SubCulture_Icon_Dark_iOS_1K.avif`, `Hyperwarp%20PCP%20Icon.png`, `PCP%20Grainferno.avif` and `IHNY.avif` for the four the menu leaves out; each icon's black corners are cut to the tile's rounded outline, and SubCulture's is cropped to its tile |
 | landr-mastering-pro | captured here, from LANDR Mastering Pro's editor bridged in an isolated prefix; its icon uses the vendor's logo below |
 | smart-eq-4, smart-comp-3, smart-limit, smart-chain, smart-reverb-2, smart-deess, smart-gate, prime-vocal, true-level, true-balance, pure-level, pure-eq, pure-comp, pure-deess, pure-verb, pure-limit, pure-unmask, puffer-fish, entropy-eq, proximity-eq | sonible's product pages, `sonible.com/products/<product>/`, each page's `og:image` under `sonible.com/app/uploads/2026/` — the plugin's interface rendered on a backdrop, 652×500 |
+| sforzando | Plogue's product page, `plogue.com/images/Sforzando_interface_1.png` |
 
 | Vendor | Logo |
 | --- | --- |
@@ -141,3 +142,4 @@ notices are in `data/library/klevgrand/klevgrand-helper-runtime.txt`; the archiv
 | adam-szabo | the AS mark from the site header `adamszabo.com/wordpress/wp-content/uploads/2020/08/adam_logo.png`, cut out along its own transparency, upscaled and smoothed |
 | mastering-the-mix | the headphone mark from the official logo, `masteringthemix.com/cdn/shop/files/Mastering_The_Mix_2026_LOGO_PNG_Black.png`, cropped from its wordmark, keyed off white and recoloured white |
 | sonible | the bubbles of the brand's `sonible_Logo_white.svg`, as `sonible.com/app/themes/love-it/dist/assets/img/favicon.svg` serves them; its grey dots recoloured white, the brand green kept |
+| plogue | the P mark, `plogue.com/images/Plogue_logo_noir.svg`, recoloured from black to white |

@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Security;
 using System.Text;
 
@@ -56,6 +57,26 @@ internal static class Content
         writer.Write(text.Length);
         writer.Write(text);
         writer.Write((byte)0);
+        writer.Flush();
+        return chunk.ToArray();
+    }
+
+    public static byte[] Plogue(string xml)
+    {
+        var text = Encoding.UTF8.GetBytes(xml);
+        using var packed = new MemoryStream();
+        using (var zlib = new ZLibStream(packed, CompressionLevel.Optimal, leaveOpen: true))
+        {
+            zlib.Write(text);
+        }
+
+        using var chunk = new MemoryStream();
+        using var writer = new BinaryWriter(chunk);
+        writer.Write(0);
+        writer.Write(8 + (int)packed.Length);
+        writer.Write("CEGP"u8);
+        writer.Write(text.Length);
+        writer.Write(packed.ToArray());
         writer.Flush();
         return chunk.ToArray();
     }
