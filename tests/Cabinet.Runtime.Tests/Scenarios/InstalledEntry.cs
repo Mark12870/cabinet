@@ -59,6 +59,8 @@ public abstract class InstalledEntry(string id) : IAsyncLifetime
             return;
         }
 
+        await Timed("version", NameTheInstalledVersionsConfig);
+
         await Timed("settle", () =>
         {
             Settle(harness.Home);
@@ -88,6 +90,17 @@ public abstract class InstalledEntry(string id) : IAsyncLifetime
     private protected virtual Task Install(Display display) => Harness.Install(Entry.DemoUrl ?? Entry.Url!, display);
 
     private protected virtual Task Release() => Task.CompletedTask;
+
+    private async Task NameTheInstalledVersionsConfig()
+    {
+        var installed = await harness.InstalledVersion(Display);
+        var selected = PrefixConfig.For(Entry.Configs, installed);
+        Assert.True(
+            selected.Version == Entry.Config.Version,
+            $"{id} installs as version {installed}, which selects prefix-{selected.Version}.yml rather than "
+            + $"prefix-{Entry.Config.Version}.yml, the config for its Version: {Entry.Version} "
+            + "(or the scenario home was kept from an older Version)");
+    }
 
     protected virtual void Settle(string home)
     {

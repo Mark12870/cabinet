@@ -35,20 +35,12 @@ description: Test or diagnose Cabinet catalogue entries at runtime through an is
    configuration attempt. Install the entry into that prefix with `DISPLAY` set, since a vendor installer needs a
    display, and launch it with `cabinet library launch <id>`, never `cabinet run`.
 
-   `rt` runs the isolated Cabinet; every later step and skill uses it:
+   `scripts/rt.sh` runs the isolated Cabinet; every later step and skill uses it. For a command that opens a
+   window, set `CABINET_RUNTIME_DISPLAY` to a headless `weston` display, made as the reference below says:
 
    ```sh
-   ROOT="${CABINET_RUNTIME_ROOT:-${XDG_CACHE_HOME:-$HOME/.cache}/cabinet-rt}"
-   rt() {
-     toolbox run --container cabinet-runtime env \
-       HOME="$ROOT/home" XDG_RUNTIME_DIR="$ROOT/runtime" \
-       XDG_DATA_HOME="$ROOT/home/.local/share" \
-       FLATPAK_USER_DIR="$ROOT/home/.local/share/flatpak" \
-       flatpak run --nofilesystem=home --filesystem="$ROOT":create \
-       io.github.mark12870.cabinet "$@"
-   }
-   rt library install <id> --prefix <fresh-prefix>
-   rt library launch <id>
+   scripts/rt.sh library install <id> --prefix <fresh-prefix>
+   scripts/rt.sh library launch <id>
    ```
 
 5. Before changing configuration, compare the complete nearest working entry and

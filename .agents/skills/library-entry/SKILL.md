@@ -37,7 +37,9 @@ which reads as a choice the user has to make and is not one. Check for a `-linux
 `.tar.gz` or AppImage asset on the same release page and confirm it carries a `.vst3`, `.clap`
 or `.lv2`. *Working* is the qualifier, decided the same way as everything else here — a build
 that crashes, has no GUI, or ships only a standalone binary is not one, and the Windows entry is
-then right. Say so in the commit message when that happens, so nobody re-litigates it.
+then right. Run `scripts/plugin-opens.sh <bundle>` on it before anything else: a build that reads a
+path Cabinet cannot fill, such as `/opt/<vendor>` or `/usr/share/<vendor>`, is not one either. Say
+so in the commit message when that happens, so nobody re-litigates it.
 
 **2. Pin the download.**
 
@@ -157,18 +159,19 @@ recoloured out of its logo.
 
 **7. Check the entry, then install it and read what landed.** `scripts/checks.sh` reads the
 real `data/library`; `CatalogueTests` fails an entry before you spend an install on it. Then
-install it with `rt` from `runtime-test` step 4:
+install it with `scripts/rt.sh` from `runtime-test` step 4, on a headless display:
 
 ```sh
-rt library install <id>
+CABINET_RUNTIME_DISPLAY=<headless weston display> scripts/rt.sh library install <id>
 ```
 
 An installer that never ran still exits 0, so read the prefix or the links rather than the
 status. For a native entry check both directions:
 
 ```sh
+ROOT="${CABINET_RUNTIME_ROOT:-${XDG_CACHE_HOME:-$HOME/.cache}/cabinet-rt}"
 ls -l "$ROOT/home/.vst3" "$ROOT/home/.clap" "$ROOT/home/.vst"
-rt library remove <id>
+scripts/rt.sh library remove <id>
 ```
 
 Removal must take its own links and its `Data:` directory and leave every other one alone.

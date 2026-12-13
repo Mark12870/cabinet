@@ -47,10 +47,10 @@ for index in "${!history[@]}"; do
   printf '%-10s %s  %s\n' "$version" "$date" "${commit:0:12}"
   current=''
   if [ "$index" -eq 0 ]; then
-    current=' class="is-current"'
+    current=" class=is-current"
     current_version=$version current_date=$date
   fi
-  rows+="${rows:+$'\n'}    <tr$current><td>$(escape "$version")</td><td>$date</td><td class=\"commit\"><code>$commit</code></td></tr>"
+  rows+="${rows:+$'\n'}    <tr$current><td>$(escape "$version")</td><td>$date</td><td class=commit><code>$commit</code></td></tr>"
 done
 
 mkdir -p "$out"

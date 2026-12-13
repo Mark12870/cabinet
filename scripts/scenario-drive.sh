@@ -94,7 +94,7 @@ type_text() {
     [ -n "$probe" ] || die "no send-input.exe under $ROOT/tmp/wine-probes; run a scenario once to build the probes"
     cp "$probe" "$SCENARIO_ROOT/home/.send-input.exe"
     input="$SCENARIO_ROOT/home/.input-drive"
-    trap "rm -f '$input'" EXIT
+    trap 'rm -f "$SCENARIO_ROOT/home/.input-drive"' EXIT
     local text
     text=$(cat)
     printf '%s' "$text" | iconv -f UTF-8 -t UTF-16LE > "$input"

@@ -29,6 +29,11 @@ jobs:
             'flatpak/nuget-sources.json') }}
           restore-keys: nuget-
 
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/cabinet-checks
+          key: cabinet-checks-${{ hashFiles('scripts/checks.sh') }}
+
       - name: Install the SDK and the toolchains checks.sh enters
         run: |
           flatpak install -y --noninteractive flathub \

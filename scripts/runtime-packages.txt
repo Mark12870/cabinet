@@ -8,6 +8,7 @@ file-devel
 flatpak
 fontconfig
 gcc-c++
+gdb
 git
 ImageMagick
 jq

@@ -224,7 +224,7 @@ fi
 
 printf 'Carla installed in %s\n' "$carla_prefix"
 
-installed() {
+library_mark() {
     local id=$1
     local line
     local mark
@@ -234,24 +234,54 @@ installed() {
     listing=$(cabinet library)
     while IFS= read -r line; do
         read -r mark candidate _ <<< "$line"
-        if [ "$mark" = ok ] && [ "$candidate" = "$id" ]; then
-            return 0
+        if [ "$candidate" = "$id" ]; then
+            printf '%s\n' "$mark"
+            return
         fi
     done <<< "$listing"
+}
 
-    return 1
+headless_display() {
+    local log=$root/tmp/setup-weston.log
+    local name=""
+    rm -f "$log"
+    env -u DISPLAY -u WAYLAND_DISPLAY weston --backend=headless --width=1920 --height=1080 --idle-time=0 \
+        --fake-seat --xwayland --socket=setup-weston --log="$log" > /dev/null 2>&1 < /dev/null &
+    weston=$!
+    trap 'kill "$weston" 2>/dev/null || true' EXIT
+    for _ in $(seq 60); do
+        name=$(grep -o -m 1 -E 'xserver listening on display :[0-9]+' "$log" 2>/dev/null | grep -o -E ':[0-9]+$' || true)
+        [ -n "$name" ] && break
+        sleep 1
+    done
+    [ -n "$name" ] || {
+        printf 'setup-runtime-tests: weston announced no X display: %s\n' "$(tail -n 5 "$log")" >&2
+        exit 1
+    }
+    export DISPLAY=$name
+    unset WAYLAND_DISPLAY
 }
 
 install_entry() {
     local id=$1
     shift
 
-    if installed "$id"; then
-        printf 'Already installed: %s\n' "$id"
-        return
-    fi
+    case $(library_mark "$id") in
+        ok)
+            printf 'Already installed: %s\n' "$id"
+            ;;
+        up)
+            printf 'y\n' | cabinet library update "$id"
+            ;;
+        *)
+            cabinet library install "$id" "$@"
+            ;;
+    esac
 
-    cabinet library install "$id" "$@"
+    [ "$(library_mark "$id")" = ok ] || {
+        printf 'setup-runtime-tests: %s is not installed, or its prefix setup is stale, after setup\n' "$id" >&2
+        exit 1
+    }
 }
 
 newest_release() {
@@ -323,6 +353,7 @@ if [ "${CABINET_RUNTIME_PROBES:-0}" = 1 ]; then
 fi
 
 if [ "${CABINET_RUNTIME_ENTRIES:-1}" = 1 ]; then
+    headless_display
     install_entry sitala-1
     install_entry valhalla-supermassive
     install_entry decent-sampler
@@ -331,6 +362,7 @@ if [ "${CABINET_RUNTIME_ENTRIES:-1}" = 1 ]; then
     install_entry fabfilter-total-bundle
     install_entry ik-product-manager
     recorded_runners
+    kill "$weston" 2>/dev/null || true
 
     # Decent Sampler opens a modal welcome screen over its interface until it has shown it once,
     # and a sweep across that screen measures a window that takes no input. The plugin writes this

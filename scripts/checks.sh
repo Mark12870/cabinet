@@ -22,7 +22,7 @@ set -euo pipefail
 root=$(realpath "$(dirname "$0")/..")
 
 if [ -z "${CABINET_CHECKS_IN_SDK:-}" ]; then
-  exec flatpak run --share=network --filesystem="$root" --command=sh org.gnome.Sdk//50 -c '
+  exec flatpak run --share=network --filesystem="$root" --filesystem=xdg-cache/cabinet-checks:create --command=sh org.gnome.Sdk//50 -c '
     . /usr/lib/sdk/dotnet10/enable.sh
     export PATH=/usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/llvm20/bin:$PATH
     export MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false DOTNET_SKIP_WORKLOAD_INTEGRITY_CHECK=1
@@ -40,6 +40,36 @@ step() { printf '  %s\n' "$*" >&2; }
 # Microsoft.Testing.Platform writes its results under the working directory unless told
 # otherwise, and on CI the checkout's root belongs to the runner, not to the sandbox's user.
 unit_tests() { dotnet test --project "tests/$1" --no-progress --results-directory "tests/$1/TestResults" --timeout 10m; }
+
+shell_files() { git -c safe.directory="$root" ls-files '*.sh' .githooks; }
+
+shellcheck_binary() {
+  local version=v0.11.0
+  local dir="$HOME/.cache/cabinet-checks/shellcheck-$version"
+  if [ ! -x "$dir/shellcheck" ]; then
+    mkdir -p "$dir"
+    curl -sSfL -o "$dir/shellcheck.tar.xz" \
+      "https://github.com/koalaman/shellcheck/releases/download/$version/shellcheck-$version.linux.x86_64.tar.xz"
+    printf '%s  %s\n' 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198 "$dir/shellcheck.tar.xz" |
+      sha256sum -c --quiet
+    tar -xJf "$dir/shellcheck.tar.xz" -C "$dir" --strip-components=1 "shellcheck-$version/shellcheck"
+    rm "$dir/shellcheck.tar.xz"
+  fi
+  printf '%s\n' "$dir/shellcheck"
+}
+
+lint_shell() {
+  local shellcheck f library=() others=()
+  shellcheck=$(shellcheck_binary)
+  for f in "$@"; do
+    case $f in
+      data/library/*) library+=("$f") ;;
+      *) others+=("$f") ;;
+    esac
+  done
+  if [ ${#others[@]} -gt 0 ]; then "$shellcheck" --severity=warning "${others[@]}"; fi
+  if [ ${#library[@]} -gt 0 ]; then "$shellcheck" --severity=warning --shell=bash "${library[@]}"; fi
+}
 
 json_files() { git -c safe.directory="$root" ls-files '*.json' ':!flatpak/nuget-sources.json'; }
 
@@ -84,6 +114,7 @@ fi
 
 if [ "${1:-}" != --staged ]; then
   step 'jq';              verify_json
+  step 'shellcheck';      mapfile -t shell < <(shell_files); lint_shell "${shell[@]}"
   step 'runtime pin';     runtime_pin
   step 'dotnet format';   dotnet format --verify-no-changes
   step 'dotnet build';    dotnet build src/Cabinet.Cli --nologo -v q
@@ -112,12 +143,13 @@ declare -A is_staged=() is_dirty=()
 for f in "${staged[@]}"; do is_staged[$f]=1; done
 while read -r f; do [ -n "$f" ] && is_dirty[$f]=1; done < <(git diff --name-only)
 
-cs=(); json=(); rust=no; metainfo=no
+cs=(); json=(); shell=(); rust=no; metainfo=no
 for f in "${staged[@]}"; do
   case $f in
     *.cs) cs+=("$f") ;;
     flatpak/nuget-sources.json) ;;
     *.json) json+=("$f") ;;
+    *.sh|.githooks/*) shell+=("$f") ;;
     shim/*) rust=yes ;;
     flatpak/io.github.mark12870.cabinet.metainfo.xml) metainfo=yes ;;
   esac
@@ -139,6 +171,11 @@ fi
 if [ ${#json[@]} -gt 0 ]; then
   step 'jq'
   format_json "${json[@]}"
+fi
+
+if [ ${#shell[@]} -gt 0 ]; then
+  step 'shellcheck'
+  lint_shell "${shell[@]}"
 fi
 
 if [ "$rust" = yes ]; then

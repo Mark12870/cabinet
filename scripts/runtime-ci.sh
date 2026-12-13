@@ -335,7 +335,7 @@ clean() {
     as_owner clean
 
     local data="$ROOT/home/.var/app/$APP/data"
-    local path marker runner name
+    local path marker runner name listed
     local -a wanted=() fixtures=()
 
     step 'drop the run'
@@ -355,8 +355,8 @@ clean() {
     done
 
     step 'take out what may not be republished'
-    fixtures=$(private_fixtures) || die 'cannot tell which fixtures are private'
-    mapfile -t fixtures <<< "$fixtures"
+    listed=$(private_fixtures) || die 'cannot tell which fixtures are private'
+    mapfile -t fixtures <<< "$listed"
     for path in "${fixtures[@]}"; do
         rm -rf "${ROOT:?}/$path"
     done

@@ -165,6 +165,14 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         Assert.True(result.ExitCode == 0, result.Said.Replace(link, "<link>", StringComparison.Ordinal));
     }
 
+    public async Task<string?> InstalledVersion(Display display)
+    {
+        var result = await Run("flatpak", Cabinet("show"), display, ProbePatience);
+        Assert.True(result.ExitCode == 0, result.Said);
+        var field = Regex.Match(result.Said, @"^\s*Installed version\s+(.+?)\s*$", RegexOptions.Multiline);
+        return field.Success ? field.Groups[1].Value : null;
+    }
+
     public async Task Set(Display display, params string[] arguments)
     {
         var result = await Run(
