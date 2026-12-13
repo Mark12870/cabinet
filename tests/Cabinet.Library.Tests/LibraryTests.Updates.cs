@@ -771,7 +771,7 @@ public partial class LibraryTests
         var layout = InstallFamily();
         File.Delete(layout.PrefixSetupFile("custom"));
         File.WriteAllText(layout.PrefixWinetricksLog("custom"), "corefonts\n");
-        Catalogue(("prefix-2", "Revision: 1\nWinetricks: allfonts\n"));
+        Catalogue(("prefix-2", "Version: 2\nRevision: 1\nWinetricks: allfonts\n"));
         var library = new Library(layout, new UnusedRunner());
 
         var update = library.PrefixUpdateOf(library.Find("one"))!;
@@ -1043,7 +1043,7 @@ public partial class LibraryTests
     {
         var layout = InstallFamily();
         File.WriteAllText(layout.PrefixWinetricksLog("custom"), "corefonts\nallfonts\n");
-        Catalogue(("prefix-1", "Revision: 2\nWinetricks: allfonts\n"));
+        Catalogue(("prefix-1", "Version: 1\nRevision: 2\nWinetricks: allfonts\n"));
         var library = new Library(layout, new UnusedRunner());
         var update = library.PrefixUpdateOf(library.Find("one"))!;
 
@@ -1133,8 +1133,8 @@ public partial class LibraryTests
     {
         Catalogue(
             ("thing", "Name: Thing\nKind: windows\nSource: byo\nVersion: 2.0\n"),
-            ("prefix-1.0", "Revision: 1\nWinetricks: corefonts\n"),
-            ("prefix-2.0", "Revision: 1\nWinetricks: allfonts\n"));
+            ("prefix-1.0", "Version: 1.0\nRevision: 1\nWinetricks: corefonts\n"),
+            ("prefix-2.0", "Version: 2.0\nRevision: 1\nWinetricks: allfonts\n"));
         var layout = Layout();
         Directory.CreateDirectory(Path.Combine(layout.PrefixPath("chosen"), "dosdevices"));
         File.WriteAllText(
@@ -1162,8 +1162,8 @@ public partial class LibraryTests
         Catalogue(
             ("thing", "Name: Thing\nKind: windows\nSource: rolling\nUrl: https://example.com/Thing.exe\n"
                       + "VersionFile: C:\\Program Files\\Thing\\Thing.exe\n"),
-            ("prefix-1.0", "Revision: 1\nWinetricks: corefonts\n"),
-            ("prefix-2.0", "Revision: 1\nWinetricks: allfonts\n"));
+            ("prefix-1.0", "Version: 1.0\nRevision: 1\nWinetricks: corefonts\n"),
+            ("prefix-2.0", "Version: 2.0\nRevision: 1\nWinetricks: allfonts\n"));
         var layout = Layout();
         Directory.CreateDirectory(Path.Combine(layout.PrefixPath("chosen"), "dosdevices"));
         File.WriteAllText(
@@ -1189,8 +1189,8 @@ public partial class LibraryTests
         Catalogue(
             ("thing", "Name: Thing\nKind: windows\nSource: rolling\nUrl: https://example.com/Thing.exe\n"
                       + "VersionFile: C:\\Program Files\\Thing\\Thing.exe\n"),
-            ("prefix-1.0", "Revision: 1\nWinetricks: corefonts\n"),
-            ("prefix-2.0", "Revision: 1\nWinetricks: allfonts\n"));
+            ("prefix-1.0", "Version: 1.0\nRevision: 1\nWinetricks: corefonts\n"),
+            ("prefix-2.0", "Version: 2.0\nRevision: 1\nWinetricks: allfonts\n"));
         var layout = Layout();
         Directory.CreateDirectory(Path.Combine(layout.PrefixPath("chosen"), "dosdevices"));
         File.WriteAllText(
@@ -1316,7 +1316,7 @@ public partial class LibraryTests
 
     private const string SetupInstaller = "synthetic-setup.exe";
 
-    private const string FamilyConfig = "Revision: 1\nWinetricks: corefonts\n";
+    private const string FamilyConfig = "Version: 1\nRevision: 1\nWinetricks: corefonts\n";
 
     private Layout InstallFamily()
     {
@@ -1352,8 +1352,8 @@ public partial class LibraryTests
     {
         Catalogue(
             ("thing", "Name: Thing\nKind: windows\nSource: byo\nVersion: 2.0\n"),
-            ("prefix-1.0", "Revision: 1\nWinetricks: corefonts\n"),
-            ("prefix-2.0", "Revision: 1\nWinetricks: allfonts\n"));
+            ("prefix-1.0", "Version: 1.0\nRevision: 1\nWinetricks: corefonts\n"),
+            ("prefix-2.0", "Version: 2.0\nRevision: 1\nWinetricks: allfonts\n"));
         var layout = Layout();
         Directory.CreateDirectory(Path.Combine(layout.PrefixPath("chosen"), "dosdevices"));
         File.WriteAllText(layout.PrefixPluginsFile("chosen"), "thing\n");

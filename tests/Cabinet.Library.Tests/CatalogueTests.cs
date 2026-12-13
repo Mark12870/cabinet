@@ -467,6 +467,19 @@ public class CatalogueTests
     }
 
     [Fact]
+    public void AVersionAVendorShipsSelectsItsNewestPrefixConfig()
+    {
+        var unreachable = Shipped
+            .Where(entry => entry.Kind == PluginKind.Windows && entry.Version is not null)
+            .GroupBy(entry => entry.Vendor, StringComparer.Ordinal)
+            .Select(vendor => (Vendor: vendor.Key, Newest: PrefixConfig.For(vendor.First().Configs, null), Shipped: vendor))
+            .Where(vendor => !vendor.Shipped.Any(entry => PrefixConfig.For(entry.Configs, entry.Version) == vendor.Newest))
+            .Select(vendor => $"{vendor.Vendor}: prefix-{vendor.Newest.Version}.yml is newer than every version it ships");
+
+        Assert.Empty(unreachable);
+    }
+
+    [Fact]
     public void AVendorTheManifestHoldsBackSaysWhyBesideItsEntries()
     {
         var held = Shipped

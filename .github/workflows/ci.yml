@@ -69,7 +69,7 @@ jobs:
           before='${{ github.event.before }}'
           scenarios=()
           if git rev-parse --quiet --verify "${before}^{commit}" >/dev/null; then
-            for vendor in $(git diff --name-only "${before}" "${GITHUB_SHA}" -- 'data/library/*/prefix-*.yml' |
+            for vendor in $(git diff --name-only -I '^Version: ' "${before}" "${GITHUB_SHA}" -- 'data/library/*/prefix-*.yml' |
                 xargs -r -n1 dirname | sort -u); do
               for entry in "${vendor}"/*.yml; do
                 id="$(basename "${entry}" .yml)"

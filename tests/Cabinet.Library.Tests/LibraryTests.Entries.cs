@@ -125,6 +125,7 @@ public partial class LibraryTests
         Assert.Equal(["corefonts"], entry.Winetricks);
         Assert.Equal("2.0, revision 3", entry.Config.Label);
         Assert.Equal(3, entry.Configs.Count);
+        Assert.Equal("2.1", entry.Version);
     }
 
     [Fact]
@@ -139,9 +140,9 @@ public partial class LibraryTests
 
     private static readonly IReadOnlyDictionary<string, string> ThreeConfigs = new Dictionary<string, string>
     {
-        ["1.0"] = "Revision: 1\nRunner: 9.10\n",
-        ["2.0"] = "Revision: 3\nRunner: 9.21\nDxvk: true\nSync: fsync\nWinetricks: corefonts\n",
-        ["3.0"] = "Revision: 1\nRunner: 10.0\n",
+        ["1.0"] = "Version: 1.0\nRevision: 1\nRunner: 9.10\n",
+        ["2.0"] = "Version: 2.0\nRevision: 3\nRunner: 9.21\nDxvk: true\nSync: fsync\nWinetricks: corefonts\n",
+        ["3.0"] = "Version: 3.0\nRevision: 1\nRunner: 10.0\n",
     };
 
     [Theory]
@@ -167,10 +168,12 @@ public partial class LibraryTests
     ];
 
     [Theory]
-    [InlineData("Name: Gadget\nKind: windows\nSource: byo\nRunner: 9.21\n", "Revision: 1\n", "Runner")]
-    [InlineData("Name: Gadget\nKind: windows\nSource: byo\nPrefix: other\n", "Revision: 1\n", "Prefix")]
-    [InlineData("Name: Gadget\nKind: windows\nSource: byo\n", "Runner: 9.21\n", "Revision")]
-    [InlineData("Name: Gadget\nKind: windows\nSource: byo\n", "Revision: 1\nScript: a.sh\n", "Script")]
+    [InlineData("Name: Gadget\nKind: windows\nSource: byo\nRunner: 9.21\n", "Version: 1\nRevision: 1\n", "Runner")]
+    [InlineData("Name: Gadget\nKind: windows\nSource: byo\nPrefix: other\n", "Version: 1\nRevision: 1\n", "Prefix")]
+    [InlineData("Name: Gadget\nKind: windows\nSource: byo\n", "Version: 1\nRunner: 9.21\n", "Revision")]
+    [InlineData("Name: Gadget\nKind: windows\nSource: byo\n", "Version: 1\nRevision: 1\nScript: a.sh\n", "Script")]
+    [InlineData("Name: Gadget\nKind: windows\nSource: byo\n", "Revision: 1\n", "Version: 1")]
+    [InlineData("Name: Gadget\nKind: windows\nSource: byo\n", "Version: 2\nRevision: 1\n", "Version: 1")]
     public void PrefixFilesAloneSetThePrefix(string text, string config, string named)
     {
         var thrown = Assert.Throws<InvalidOperationException>(
@@ -426,7 +429,7 @@ public partial class LibraryTests
             "gadget",
             "Name: Gadget\nKind: windows\nSource: byo\n",
             "a-vendor",
-            new Dictionary<string, string> { ["1.0"] = "Revision: 1\nIlok: true\n" });
+            new Dictionary<string, string> { ["1.0"] = "Version: 1.0\nRevision: 1\nIlok: true\n" });
 
         Assert.True(entry.Ilok);
         Assert.Contains("iLok License Manager", entry.Requirements());
@@ -448,7 +451,7 @@ public partial class LibraryTests
             "gadget",
             "Name: Gadget\nKind: windows\nSource: byo\n",
             "a-vendor",
-            new Dictionary<string, string> { ["1.0"] = "Revision: 1\nWebView2: true\n" });
+            new Dictionary<string, string> { ["1.0"] = "Version: 1.0\nRevision: 1\nWebView2: true\n" });
 
         Assert.True(entry.WebView2);
         Assert.Contains("WebView2 Runtime", entry.Requirements());

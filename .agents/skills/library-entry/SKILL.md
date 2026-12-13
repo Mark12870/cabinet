@@ -95,8 +95,8 @@ be used. For a Windows entry they go in the vendor's `prefix-<version>.yml`, nev
 which may carry none of them, nor a `Prefix:`: the prefix is named after the vendor directory,
 and several Windows entries there share it with its newest config. Name each `prefix-<version>.yml` after the
 version the installed software reports as `DisplayVersion` in its prefix's uninstall registry
-key, and start it at `Revision: 1`. Raise `Revision` when you edit that file; add a new
-`prefix-<version>.yml` when newer software needs other settings.
+key, open it with `Version: <that version>`, and start it at `Revision: 1`. Raise `Revision` when you edit that
+file; add a new `prefix-<version>.yml` when newer software needs other settings.
 
 - **`Runner:`** comes from the vendor's existing `prefix-<version>.yml` when there is one. Otherwise use the newest
   pinned runner that works for it: start from the runner of the nearest working entry, one on the same framework or

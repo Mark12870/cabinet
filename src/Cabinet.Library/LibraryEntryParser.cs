@@ -239,7 +239,7 @@ internal static class LibraryEntryParser
 
         fields["Prefix"] = vendor;
 
-        foreach (var (key, value) in parsed[current.Version].Where(pair => pair.Key != "Revision"))
+        foreach (var (key, value) in parsed[current.Version].Where(pair => pair.Key is not ("Revision" or "Version")))
         {
             fields[key] = value;
         }
@@ -250,10 +250,15 @@ internal static class LibraryEntryParser
     private static PrefixConfig Config(string file, string version, IReadOnlyDictionary<string, string> fields)
     {
         if (fields.Keys.FirstOrDefault(key =>
-                key != "Revision" && !SettingKeys.Contains(key, StringComparer.OrdinalIgnoreCase)) is { } stray)
+                key is not ("Version" or "Revision") && !SettingKeys.Contains(key, StringComparer.OrdinalIgnoreCase)) is { } stray)
         {
             throw new InvalidOperationException(
-                $"{file}.yml carries {stray} — it holds Revision and {string.Join(", ", SettingKeys)}");
+                $"{file}.yml carries {stray} — it holds Version, Revision and {string.Join(", ", SettingKeys)}");
+        }
+
+        if (Value(fields, "Version") != version)
+        {
+            throw new InvalidOperationException($"{file}.yml needs Version: {version}, the version its name gives");
         }
 
         if (!int.TryParse(Value(fields, "Revision"), out var revision) || revision < 1)
