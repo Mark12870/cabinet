@@ -46,6 +46,16 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.54.0" date="2026-12-13">
+      <description>
+        <p>Add sforzando and update Roland Cloud Manager</p>
+        <ul>
+          <li>Install Plogue's free sforzando SFZ player from the Library</li>
+          <li>Install Roland Cloud Manager 3.1.26 from its new download, with a licence service that authorises plugins such as ZENOLOGY</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.53.0" date="2026-12-12">
       <description>
         <p>Add Auto-Tune Central</p>
