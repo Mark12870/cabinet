@@ -20,6 +20,10 @@ public sealed partial class Ilok(Layout layout, IProcessRunner runner)
 
     private const int InstalledPendingRestart = 3010 % 256;
 
+    private const string ServiceStart = $@"HKLM\System\CurrentControlSet\Services\{Service}\Start";
+
+    private const string OnDemand = "dword:3";
+
     public const string Manager =
         @"C:\Program Files (x86)\iLok License Manager\iLok License Manager.exe";
 
@@ -49,6 +53,8 @@ public sealed partial class Ilok(Layout layout, IProcessRunner runner)
             var package = Path.Combine(staging.Path, Package);
             onOutput?.Invoke($"Taking {Package} out of {Setup}");
             InstallShieldSetup.Extract(setup, Package, package);
+
+            KeepTheVendorsServiceFromStarting(prefixes, prefix, onOutput);
 
             onOutput?.Invoke($"Installing PACE License Support {version}");
             var installed = prefixes.Run(prefix, "msiexec", ["/i", WindowsPath(package), "/qn", "NODRIVER=1"], onOutput);
@@ -116,6 +122,18 @@ public sealed partial class Ilok(Layout layout, IProcessRunner runner)
 
         return new Prefixes(layout, runner).Start(
             prefix, layout.PrefixWindowsPath(prefix, Manager), onOutput);
+    }
+
+    private void KeepTheVendorsServiceFromStarting(Prefixes prefixes, string prefix, Action<string>? onOutput)
+    {
+        if (new PrefixRegistry(layout).Saved(prefix, ServiceStart) is null)
+        {
+            return;
+        }
+
+        var changed = prefixes.Run(prefix, "reg", PrefixRegistry.Adding(ServiceStart, OnDemand), onOutput);
+        prefixes.Run(prefix, "wineserver", ["-k"]);
+        PrefixRegistry.EnsureSet(changed, prefix, ServiceStart);
     }
 
     private static bool RunsAfterRestart(Prefixes prefixes, string prefix)

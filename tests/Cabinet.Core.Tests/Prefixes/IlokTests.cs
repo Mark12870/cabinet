@@ -182,6 +182,54 @@ public sealed class IlokTests : IDisposable
     }
 
     [Fact]
+    public void ALicenceServiceAVendorRegisteredIsKeptFromStartingBeforeThePackageReplacesIt()
+    {
+        Booted("gadget");
+        File.WriteAllText(
+            Layout.PrefixSystemReg("gadget"),
+            $"[System\\\\ControlSet001\\\\Services\\\\{Ilok.Service}] 1797176447\n\"Start\"=dword:00000002\n");
+        var recorder = new RecordingRunner(IlokDownload.Serving, outputs: IlokDownload.Answering());
+
+        new Ilok(Layout, recorder).Install("gadget");
+
+        var msiexec = recorder.Ran.ToList().FindIndex(call => call.Arguments is ["msiexec", ..]);
+        Assert.Equal(
+            ["reg", "add", $@"HKLM\System\CurrentControlSet\Services\{Ilok.Service}", "/v", "Start", "/t", "REG_DWORD", "/d", "3", "/f"],
+            recorder.Ran[msiexec - 2].Arguments);
+        Assert.Equal(["-k"], recorder.Ran[msiexec - 1].Arguments);
+        Assert.EndsWith("wineserver", recorder.Ran[msiexec - 1].File);
+    }
+
+    [Fact]
+    public void ALicenceServiceThatCouldNotBeKeptFromStartingStopsTheInstallBeforeThePackage()
+    {
+        Booted("gadget");
+        File.WriteAllText(
+            Layout.PrefixSystemReg("gadget"),
+            $"[System\\\\ControlSet001\\\\Services\\\\{Ilok.Service}] 1797176447\n\"Start\"=dword:00000002\n");
+        var recorder = new RecordingRunner(
+            IlokDownload.Serving,
+            exits: args => args is ["reg", ..] ? 1 : 0,
+            outputs: IlokDownload.Answering());
+
+        var refused = Assert.Throws<InvalidOperationException>(() => new Ilok(Layout, recorder).Install("gadget"));
+
+        Assert.Contains($@"Services\{Ilok.Service}\Start", refused.Message);
+        Assert.DoesNotContain(recorder.Ran, call => call.Arguments is ["msiexec", ..]);
+    }
+
+    [Fact]
+    public void APrefixWithoutALicenceServiceHasNoServiceToKeepFromStarting()
+    {
+        Booted("gadget");
+        var recorder = new RecordingRunner(IlokDownload.Serving, outputs: IlokDownload.Answering());
+
+        new Ilok(Layout, recorder).Install("gadget");
+
+        Assert.DoesNotContain(recorder.Ran, call => call.Arguments is ["reg", ..]);
+    }
+
+    [Fact]
     public void TakingIlokOutUninstallsThePackageByItsProductCode()
     {
         Installed("gadget");

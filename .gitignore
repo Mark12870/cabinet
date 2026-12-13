@@ -13,6 +13,7 @@
 !/tools/wine-probes/src/bin/
 [Oo]bj/
 TestResults/
+/tests/Cabinet.Runtime.Tests/ci-local/
 
 # jetbrains
 /.idea/
