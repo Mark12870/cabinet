@@ -24,6 +24,19 @@ public class VendorStreaksTests
     }
 
     [Fact]
+    public void AVendorsExpiredCertificateIsAnOutageAndAnyOtherCertificateFailureIsNot()
+    {
+        Assert.Equal(
+            "curl: (60) SSL certificate OpenSSL verify result: certificate has expired (10)",
+            VendorOutage.InInstall(
+                "curl: (60) SSL certificate OpenSSL verify result: certificate has expired (10)\n"
+                + "cabinet: could not download https://example.com/a.zip"));
+        Assert.Null(VendorOutage.InInstall(
+            "curl: (60) SSL certificate problem: unable to get local issuer certificate\n"
+            + "cabinet: could not download https://example.com/a.zip"));
+    }
+
+    [Fact]
     public void AnUnansweredOrOverloadedServerIsAnOutageAndARefusalIsNot()
     {
         Assert.NotNull(VendorOutage.Of(new HttpRequestException("Connection refused (example.com:443)")));

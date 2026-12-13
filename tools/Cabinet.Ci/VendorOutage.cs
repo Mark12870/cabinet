@@ -24,6 +24,6 @@ internal static partial class VendorOutage
     private static bool Transient(HttpStatusCode status) =>
         status == HttpStatusCode.TooManyRequests || (int)status >= 500;
 
-    [GeneratedRegex(@"curl: \((?:6|7|28|35|52|56)\)[^\n]*|curl: \(22\)[^\n]*error: (?:429|5\d\d)[^\n]*")]
+    [GeneratedRegex(@"curl: \((?:6|7|28|35|52|56)\)[^\n]*|curl: \(22\)[^\n]*error: (?:429|5\d\d)[^\n]*|curl: \(60\)[^\n]*certificate has expired[^\n]*")]
     private static partial Regex CurlFailure();
 }
