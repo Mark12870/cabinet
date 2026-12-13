@@ -14,8 +14,9 @@ description: Build and verify Cabinet with CI checks, focused .NET/Rust commands
    ```
 
    `.githooks/pre-commit` runs `scripts/checks.sh --staged`: it reformats the staged code and stages the fix, skips the
-   halves nothing is staged for, and skips `dotnet test`. A partly staged file is reformatted but not staged, and the
-   commit stops so the diff can be looked at.
+   halves nothing is staged for, and of `dotnet test` runs only the tests that read the tree, and those only when
+   something other than code is staged. A partly staged file is reformatted but not staged, and the commit stops so
+   the diff can be looked at.
 
 2. Run everything CI runs, from the repository root:
 

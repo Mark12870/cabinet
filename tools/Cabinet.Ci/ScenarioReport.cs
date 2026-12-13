@@ -134,6 +134,39 @@ internal static class ScenarioReport
         return lines;
     }
 
+    public static IReadOnlyList<string> Failures(IReadOnlyList<string> trxs) =>
+    [
+        .. trxs.SelectMany(trx => Attempts(trx).Select((attempt, index) => (attempt, number: index + 1)))
+            .SelectMany(found => XDocument.Load(found.attempt).Descendants(Scenarios.Trx + "UnitTestResult")
+                .Where(result => (string?)result.Attribute("outcome") != "Passed")
+                .SelectMany(result => Failure(found.number, result))),
+    ];
+
+    public static int PrintFailures(IReadOnlyList<string> trxs)
+    {
+        foreach (var line in Failures(trxs))
+        {
+            Console.WriteLine(line);
+        }
+
+        return 0;
+    }
+
+    private const int MessageLines = 2;
+
+    private static IEnumerable<string> Failure(int attempt, XElement result)
+    {
+        var name = ((string?)result.Attribute("testName") ?? "").Replace(Scenarios.Namespace, "", StringComparison.Ordinal);
+        var message = (string?)result.Descendants(Scenarios.Trx + "Message").FirstOrDefault() ?? "";
+        var lines = message.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        return
+        [
+            $"attempt {attempt}  {(string?)result.Attribute("outcome")}  {name}",
+            .. lines.TakeLast(MessageLines).Select(line => "    " + line),
+        ];
+    }
+
     internal static IReadOnlyList<string> Attempts(string trx)
     {
         var directory = Path.GetDirectoryName(Path.GetFullPath(trx))!;

@@ -78,11 +78,18 @@ description: Write, run or debug an end-to-end runtime scenario for one Cabinet 
       positions, on `VerifyEditor` and on `Play` alike; `click.log` beside
       `render.log` shows where each press landed.
 
-6. For a failed `Plugins` run, read its diagnosis first, then download only the `runtime-N` shards it names:
+6. For a failed `Plugins` run, list every attempt that did not pass, with its reason; it works while the run is
+   still going, and keeps the failed shards' artifacts in `~/.cache/cabinet-plugins/<run>/`:
 
    ```sh
-   gh run download <run> -n diagnosis
-   gh run download <run> -n runtime-<N> -D runtime-<N>
+   scripts/plugins-failures.sh [<run>]
+   ```
+
+   When a scenario fails on GitHub but passes in the Toolbox, reproduce it red in CI's own image at a runner's 4 CPUs
+   first, and confirm it green there after the fix; the Toolbox's extra cores hide load races:
+
+   ```sh
+   scripts/runtime-ci-local.sh <Entry>Scenario [<Other>Scenario...]
    ```
 
    When a case fails, read that format's artefacts in `$A/editor/<format>/` and `$A/audio/<format>/`

@@ -20,7 +20,10 @@ shift
 display=()
 [ -n "${CABINET_RUNTIME_DISPLAY:-}" ] && display=("DISPLAY=$CABINET_RUNTIME_DISPLAY" "XAUTHORITY=${XAUTHORITY:-}")
 
-exec toolbox run --container "$BOX" env \
+inside=(toolbox run --container "$BOX")
+grep -qx 'backend=direct' "$ROOT/config" 2>/dev/null && inside=()
+
+exec "${inside[@]}" env \
     HOME="$SCENARIO_HOME" XDG_RUNTIME_DIR="$ROOT/runtime" \
     XDG_DATA_HOME="$SCENARIO_HOME/.local/share" XDG_CONFIG_HOME="$SCENARIO_HOME/.config" \
     XDG_CACHE_HOME="$SCENARIO_HOME/.cache" \

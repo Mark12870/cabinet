@@ -4,8 +4,8 @@
 #
 #   scripts/checks.sh            verify all of it, tests included
 #   scripts/checks.sh --staged   what .githooks/pre-commit runs: reformat the staged code
-#                                and stage the fix, skip what nothing is staged for, and
-#                                skip dotnet test
+#                                and stage the fix, skip what nothing is staged for, and run
+#                                only the tests that read the tree, unless only code is staged
 #   scripts/checks.sh --format-json   rewrite every tracked JSON file with jq
 #
 # Neither toolchain is on a Silverblue host, so this re-execs itself inside
@@ -40,7 +40,15 @@ step() { printf '  %s\n' "$*" >&2; }
 
 # Microsoft.Testing.Platform writes its results under the working directory unless told
 # otherwise, and on CI the checkout's root belongs to the runner, not to the sandbox's user.
-unit_tests() { dotnet test --project "tests/$1" --no-progress --results-directory "tests/$1/TestResults" --timeout 10m; }
+unit_tests() { dotnet test --project "tests/$1" --no-progress --results-directory "tests/$1/TestResults" --timeout 10m "${@:2}"; }
+
+guards() {
+  local project=$1 class
+  shift
+  local -a filters=()
+  for class in "$@"; do filters+=(--filter-class "*.$class"); done
+  unit_tests "$project" "${filters[@]}"
+}
 
 shell_files() { git -c safe.directory="$root" ls-files '*.sh' .githooks; }
 
@@ -144,7 +152,7 @@ declare -A is_staged=() is_dirty=()
 for f in "${staged[@]}"; do is_staged[$f]=1; done
 while read -r f; do [ -n "$f" ] && is_dirty[$f]=1; done < <(git diff --name-only)
 
-cs=(); json=(); shell=(); rust=no; metainfo=no
+cs=(); json=(); shell=(); rust=no; metainfo=no; tree=no
 for f in "${staged[@]}"; do
   case $f in
     *.cs) cs+=("$f") ;;
@@ -153,6 +161,11 @@ for f in "${staged[@]}"; do
     *.sh|.githooks/*) shell+=("$f") ;;
     shim/*) rust=yes ;;
     flatpak/io.github.mark12870.cabinet.metainfo.xml) metainfo=yes ;;
+  esac
+  case $f in
+    tests/Cabinet.Runtime.Tests/*|src/Cabinet.Core/Layout.cs) tree=yes ;;
+    src/*.cs|tests/*.cs|tools/*.cs) ;;
+    *) tree=yes ;;
   esac
 done
 
@@ -183,6 +196,13 @@ if [ "$rust" = yes ]; then
   step 'cargo fmt';    (cd shim && cargo fmt)
   step 'cargo clippy'; (cd shim && cargo clippy --all-targets -- -D warnings)
   step 'cargo test';   (cd shim && cargo test)
+fi
+
+if [ "$tree" = yes ]; then
+  step 'dotnet test'; guards Cabinet.Core.Tests ManifestTests WorkflowTests ShimParityTests DocumentationTests \
+                        RuntimeSuiteTests CatalogueUpdateCoverageTests CatalogueUpdateTests
+  step 'dotnet test'; guards Cabinet.Library.Tests CatalogueTests InstallScriptTests
+  step 'dotnet test'; guards Cabinet.Cli.Tests GrammarTests
 fi
 
 if [ "$metainfo" = yes ]; then

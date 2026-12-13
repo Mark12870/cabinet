@@ -35,7 +35,8 @@ description: Test or diagnose Cabinet catalogue entries at runtime through an is
    configuration attempt. Install the entry into that prefix with `DISPLAY` set, since a vendor installer needs a
    display, and launch it with `cabinet library launch <id>`, never `cabinet run`.
 
-   `scripts/rt.sh` runs the isolated Cabinet; every later step and skill uses it. For a command that opens a
+   `scripts/rt.sh` runs the isolated Cabinet; every later step and skill uses it, and
+   `scripts/runtime-cabinet.sh <scenario> <args…>` runs it inside a scenario home. For a command that opens a
    window, set `CABINET_RUNTIME_DISPLAY` to a headless `weston` display, made as the reference below says:
 
    ```sh
@@ -45,7 +46,8 @@ description: Test or diagnose Cabinet catalogue entries at runtime through an is
 
 5. Before changing configuration, compare the complete nearest working entry and
    any relevant upstream or community installation procedure. Change one variable
-   at a time.
+   at a time. A step that fails only sometimes gets its cause named, reproduced under CI load with
+   `scripts/runtime-ci-local.sh`, before it gets a retry, a second check or a looser assertion.
 
 6. Treat a manager launch as successful only when its expected window, renderer or
    helper processes, and launch log all agree that it is usable. Process survival
