@@ -18,6 +18,7 @@
 # outlive the command that started them, both keep the sandbox they were started in open,
 # and a second run reaches the first one's compiler over a /tmp socket it cannot serve.
 set -euo pipefail
+shopt -s inherit_errexit
 
 root=$(realpath "$(dirname "$0")/..")
 
@@ -52,7 +53,7 @@ shellcheck_binary() {
       "https://github.com/koalaman/shellcheck/releases/download/$version/shellcheck-$version.linux.x86_64.tar.xz"
     printf '%s  %s\n' 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198 "$dir/shellcheck.tar.xz" |
       sha256sum -c --quiet
-    tar -xJf "$dir/shellcheck.tar.xz" -C "$dir" --strip-components=1 "shellcheck-$version/shellcheck"
+    tar -xJf "$dir/shellcheck.tar.xz" -C "$dir" --no-same-owner --strip-components=1 "shellcheck-$version/shellcheck"
     rm "$dir/shellcheck.tar.xz"
   fi
   printf '%s\n' "$dir/shellcheck"
