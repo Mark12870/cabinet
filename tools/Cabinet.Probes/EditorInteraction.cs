@@ -18,6 +18,7 @@ internal sealed unsafe partial class EditorInteraction
     private const double Changed = 0.02;
     private const int Hung = 15;
     private const double Queued = 10;
+    private const int Overlay = 120;
     private const int Locate = 24;
     private const int Blobs = 4;
     private const int Speck = 50;
@@ -192,11 +193,14 @@ internal sealed unsafe partial class EditorInteraction
             Note($"reaction {Fixed(reaction)}");
 
             desktop.Run("xdotool", "mousemove", "0", "0");
-            Turn(30);
-            var settled = Capture(window, "settled");
-            Turn(30);
-            var rested = Capture(window, "settled-again");
-            var drift = settled is not null && rested is not null ? desktop.Difference(settled, rested) : 0.0;
+            var drift = Drift(window, "settled");
+
+            if (drift >= reaction)
+            {
+                Turn(Overlay);
+                drift = Math.Min(drift, Drift(window, "settled-later"));
+            }
+
             noise = Math.Max(noise, drift);
             Note($"drift {Fixed(drift)}");
 
@@ -768,6 +772,15 @@ internal sealed unsafe partial class EditorInteraction
         }
 
         return ("none", 0.0);
+    }
+
+    private double Drift(string window, string name)
+    {
+        Turn(30);
+        var settled = Capture(window, name);
+        Turn(30);
+        var rested = Capture(window, name + "-again");
+        return settled is not null && rested is not null ? desktop.Difference(settled, rested) : 0.0;
     }
 
     private (string Name, double Reaction)? Arrived(string window, List<Aimed> pressed)
