@@ -19,6 +19,7 @@ internal sealed unsafe partial class EditorInteraction
     private const int Hung = 15;
     private const double Queued = 10;
     private const int Overlay = 120;
+    private const double Reclick = 20;
     private const int Locate = 24;
     private const int Blobs = 4;
     private const int Speck = 50;
@@ -138,7 +139,7 @@ internal sealed unsafe partial class EditorInteraction
 
                 if (line.Length == 1)
                 {
-                    Note(string.Create(CultureInfo.InvariantCulture, $"pressed {x} {y}, answered after {Answered(window, untyped):F1}s"));
+                    Note(string.Create(CultureInfo.InvariantCulture, $"pressed {x} {y}, answered after {Answered(window, untyped, StillLimit).Seconds:F1}s"));
                     continue;
                 }
 
@@ -160,11 +161,19 @@ internal sealed unsafe partial class EditorInteraction
             {
                 var (unpressed, steady) = desktop.AwaitSteady(window, shots, "unpressed", () => Turn(10));
                 Note(steady ? $"steady before {x} {y}" : $"still changing before {x} {y}");
-                desktop.Run("xdotool", "mousemove", "--window", window, x, y);
-                Turn(Settle);
-                desktop.Run("xdotool", "click", "1");
-                desktop.Run("xdotool", "mousemove", "0", "0");
-                Note(string.Create(CultureInfo.InvariantCulture, $"clicked {x} {y}, answered after {Answered(window, unpressed):F1}s"));
+                var begun = Stopwatch.GetTimestamp();
+                var answered = false;
+
+                while (!answered && Stopwatch.GetElapsedTime(begun).TotalSeconds < StillLimit)
+                {
+                    desktop.Run("xdotool", "mousemove", "--window", window, x, y);
+                    Turn(Settle);
+                    desktop.Run("xdotool", "click", "1");
+                    desktop.Run("xdotool", "mousemove", "0", "0");
+                    answered = Answered(window, unpressed, Reclick).Changed;
+                }
+
+                Note(string.Create(CultureInfo.InvariantCulture, $"clicked {x} {y}, answered after {Stopwatch.GetElapsedTime(begun).TotalSeconds:F1}s"));
             }
 
             if (still != 0)
@@ -628,20 +637,20 @@ internal sealed unsafe partial class EditorInteraction
         }
     }
 
-    private double Answered(string window, string? before)
+    private (double Seconds, bool Changed) Answered(string window, string? before, double limit)
     {
         var begun = Stopwatch.GetTimestamp();
         var changed = false;
         var previous = before;
 
-        while (Stopwatch.GetElapsedTime(begun).TotalSeconds < StillLimit)
+        while (Stopwatch.GetElapsedTime(begun).TotalSeconds < limit)
         {
             Turn(20);
             var current = Capture(window, "answer");
 
             if (current is null || previous is null)
             {
-                break;
+                return (Stopwatch.GetElapsedTime(begun).TotalSeconds, true);
             }
 
             changed = changed || desktop.Difference(before!, current) >= Changed;
@@ -654,7 +663,7 @@ internal sealed unsafe partial class EditorInteraction
             previous = current;
         }
 
-        return Stopwatch.GetElapsedTime(begun).TotalSeconds;
+        return (Stopwatch.GetElapsedTime(begun).TotalSeconds, changed);
     }
 
     private double TypedAnswer(string window, string? untyped, string name)
