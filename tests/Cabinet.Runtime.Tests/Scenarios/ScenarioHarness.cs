@@ -552,17 +552,29 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
 
     private void KeepLogs()
     {
+        var kept = Path.Combine(Artefacts, "logs");
         var logs = Path.Combine(Data, "logs");
-        if (!Directory.Exists(logs))
+        var prefixes = Path.Combine(Data, "prefixes");
+
+        if (Directory.Exists(logs))
         {
-            return;
+            Directory.CreateDirectory(kept);
+            foreach (var log in Directory.EnumerateFiles(logs, "*.log"))
+            {
+                File.Copy(log, Path.Combine(kept, Path.GetFileName(log)), overwrite: true);
+            }
         }
 
-        var kept = Path.Combine(Artefacts, "logs");
-        Directory.CreateDirectory(kept);
-        foreach (var log in Directory.EnumerateFiles(logs, "*.log"))
+        if (Directory.Exists(prefixes))
         {
-            File.Copy(log, Path.Combine(kept, Path.GetFileName(log)), overwrite: true);
+            Directory.CreateDirectory(kept);
+            foreach (var prefix in Directory.EnumerateDirectories(prefixes))
+            {
+                foreach (var log in Directory.EnumerateFiles(prefix, Layout.WineLog + "*"))
+                {
+                    File.Copy(log, Path.Combine(kept, Path.GetFileName(prefix) + Path.GetFileName(log)), overwrite: true);
+                }
+            }
         }
     }
 

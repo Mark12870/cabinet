@@ -16,6 +16,7 @@ internal sealed class Manager(
     private static readonly TimeSpan Beat = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan Patience = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan Draining = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan Answer = TimeSpan.FromSeconds(30);
 
     private readonly Task<string> said = launch.StandardOutput.ReadToEndAsync();
     private readonly Task<string> complained = launch.StandardError.ReadToEndAsync();
@@ -198,6 +199,26 @@ internal sealed class Manager(
             }
 
             Thread.Sleep(Beat);
+        }
+    }
+
+    public void UntilServedBy(Uri service, Func<bool> done, string window, string what, TimeSpan patience)
+    {
+        try
+        {
+            Until(done, window, what, patience);
+        }
+        catch (TimeoutException)
+        {
+            using var client = new HttpClient { Timeout = Answer };
+            using var response = client.GetAsync(service).GetAwaiter().GetResult();
+
+            if ((int)response.StatusCode >= 500)
+            {
+                response.EnsureSuccessStatusCode();
+            }
+
+            throw;
         }
     }
 

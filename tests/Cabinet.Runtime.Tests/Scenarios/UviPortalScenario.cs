@@ -74,6 +74,8 @@ public sealed class UviPortalScenario(UviPortalScenario.Installed installed)
 
         private const string CredentialFields = "544,483 1056,589";
 
+        private static readonly Uri Portal = new("https://portal.uvi.net/");
+
         private static readonly TimeSpan Opening = TimeSpan.FromMinutes(3);
 
         private static readonly TimeSpan Answering = TimeSpan.FromMinutes(1);
@@ -85,7 +87,8 @@ public sealed class UviPortalScenario(UviPortalScenario.Installed installed)
             await base.Install(display);
             using var manager = Harness.Open(display);
             var window = manager.Window(Title, Opening);
-            manager.Until(() => manager.Shows(window, LogInPage, Logo), window, "the sign-in page", Opening);
+            manager.UntilServedBy(
+                Portal, () => manager.Shows(window, LogInPage, Logo), window, "the sign-in page", Opening);
 
             var credentials = Credentials.Read();
             await Harness.SendText(display, Title, 800, 505, credentials["EMAIL"]);
