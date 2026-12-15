@@ -17,6 +17,7 @@ internal sealed unsafe partial class EditorInteraction
     private const double TypingLimit = 10;
     private const double Changed = 0.02;
     private const int Hung = 15;
+    private const double Queued = 10;
     private const int Locate = 24;
     private const int Blobs = 4;
     private const int Speck = 50;
@@ -573,7 +574,7 @@ internal sealed unsafe partial class EditorInteraction
         Turn(4);
         var hit = false;
 
-        foreach (var (across, down) in new[] { (0, -1), (0, 1), (-1, 0), (1, 0) })
+        foreach (var (across, down) in new[] { (0, -1), (0, 1), (-1, 0), (1, 0), (1, -1) })
         {
             foreach (var swing in Swing)
             {
@@ -721,6 +722,8 @@ internal sealed unsafe partial class EditorInteraction
 
     private (string Name, double Reaction) Aim(string window, int[] control)
     {
+        var pressed = new List<Aimed>();
+
         foreach (var (x, y, name, still, index) in Named(window, control).Concat(Located(window)))
         {
             Note($"aim {name} at {x},{y}");
@@ -730,18 +733,66 @@ internal sealed unsafe partial class EditorInteraction
                 break;
             }
 
+            var original = host.CurrentParameterValue(0, index);
             var (hit, shot) = Pressed(window, index, x, y, name);
+            var press = new Aimed(name, still, shot, index, original);
 
             if (hit)
             {
-                var reaction = shot is not null && still is not null ? desktop.Difference(still, shot) : 0.0;
-                Note($"aim {name} moved parameter {index}, reaction {Fixed(reaction)}");
-                return (name, reaction);
+                return Hit(press, "");
             }
+
+            pressed.Add(press);
+
+            if (Arrived(window, pressed) is { } late)
+            {
+                return late;
+            }
+        }
+
+        if (pressed.Count == 0 || closed)
+        {
+            return ("none", 0.0);
+        }
+
+        var waited = Stopwatch.GetTimestamp();
+
+        while (Stopwatch.GetElapsedTime(waited).TotalSeconds < Queued)
+        {
+            if (Arrived(window, pressed) is { } late)
+            {
+                return late;
+            }
+
+            Turn();
         }
 
         return ("none", 0.0);
     }
+
+    private (string Name, double Reaction)? Arrived(string window, List<Aimed> pressed)
+    {
+        var late = pressed.Find(press => Moved(press.Index, press.Original));
+
+        if (late is null)
+        {
+            return null;
+        }
+
+        var shot = Look(window, $"aim-{late.Name}-late");
+        host.SetParameterValue(0, late.Index, late.Original);
+        Turn();
+        return Hit(late with { Shot = shot }, " after its release");
+    }
+
+    private (string Name, double Reaction) Hit(Aimed press, string when)
+    {
+        var reaction = press.Shot is not null && press.Still is not null ? desktop.Difference(press.Still, press.Shot) : 0.0;
+        Note($"aim {press.Name} moved parameter {press.Index}{when}, reaction {Fixed(reaction)}");
+        return (press.Name, reaction);
+    }
+
+    private sealed record Aimed(string Name, string? Still, string? Shot, uint Index, float Original);
 
     private (string Wine, string Told) Origin()
     {

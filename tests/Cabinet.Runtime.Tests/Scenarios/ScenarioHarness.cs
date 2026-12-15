@@ -465,13 +465,21 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         var reaction = Number(found, 4);
         var noise = Number(found, 5);
         Assert.True(colours >= 16, $"the editor held only {colours} colours: {result.Said}");
-        Assert.True(reaction >= 0.0005 && reaction > noise, $"the editor did not react{UnderLoad(found)}: {result.Said}");
         Assert.Equal("0", found.Groups[11].Value);
         Assert.Equal("yes", found.Groups[13].Value);
+        Assert.DoesNotContain("crashed while being torn down", result.Trace, StringComparison.Ordinal);
+
+        var reacted = reaction >= 0.0005 && reaction > noise;
+        if (!reacted && VendorOutage.InPlugin(result.Trace) is { } outage)
+        {
+            File.WriteAllText(Path.Combine(Artefacts, VendorOutage.Record), outage);
+            Assert.Skip($"{entry.Name}'s vendor is unavailable: {outage}");
+        }
+
+        Assert.True(reacted, $"the editor did not react{UnderLoad(found)}: {result.Said}");
         Assert.True(
             !controlsAreParameters || found.Groups[14].Value != "none",
             $"no control moved under the pointer: {result.Said}");
-        Assert.DoesNotContain("crashed while being torn down", result.Trace, StringComparison.Ordinal);
         return new EditorOrigin(found.Groups[15].Value, found.Groups[16].Value, found.Groups[14].Value);
     }
 

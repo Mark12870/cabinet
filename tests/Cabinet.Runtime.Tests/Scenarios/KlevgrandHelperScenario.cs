@@ -61,9 +61,9 @@ public sealed class KlevgrandHelperScenario(KlevgrandHelperScenario.Installed in
 
         private const string Account = "600,0 820,180";
 
-        private const int SubtitleRight = 36;
+        private const int InstallRight = 573;
 
-        private const int SubtitleBelow = 15;
+        private const int InstallBelow = 8;
 
         private const int PaneBottom = 640;
 
@@ -106,9 +106,7 @@ public sealed class KlevgrandHelperScenario(KlevgrandHelperScenario.Installed in
             await Harness.SendText(display, Title, 850, 69, "");
             Thread.Sleep(TimeSpan.FromSeconds(2));
             var product = Reveal(manager, window);
-            await Harness.SendText(display, Title, product.X + SubtitleRight, product.Y + SubtitleBelow, "");
-            Thread.Sleep(TimeSpan.FromSeconds(2));
-            await Harness.SendText(display, Title, 945, 678, "");
+            await Harness.SendText(display, Title, product.X + InstallRight, product.Y + InstallBelow, "");
             manager.Until(
                 () => Harness.Holds("VST3", Bridges["VST3"]),
                 window,
@@ -132,7 +130,7 @@ public sealed class KlevgrandHelperScenario(KlevgrandHelperScenario.Installed in
             var deadline = DateTime.UtcNow + Answering;
             (int X, int Y)? product;
             while ((product = manager.Find(window, FosfatCard, ProductList, Account)) is null
-                   || product.Value.Y + SubtitleBelow > PaneBottom)
+                   || product.Value.Y + InstallBelow > PaneBottom)
             {
                 if (DateTime.UtcNow >= deadline)
                 {

@@ -13,6 +13,9 @@ internal static partial class VendorOutage
             ? found.Value.Trim()
             : null;
 
+    public static string? InPlugin(string wineLog) =>
+        UnreachableServer().Match(wineLog) is { Success: true } found ? found.Value.Trim() : null;
+
     public static string? Of(Exception exception) => exception switch
     {
         HttpRequestException { StatusCode: null, InnerException: not AuthenticationException } refused => refused.Message,
@@ -23,6 +26,9 @@ internal static partial class VendorOutage
 
     private static bool Transient(HttpStatusCode status) =>
         status == HttpStatusCode.TooManyRequests || (int)status >= 500;
+
+    [GeneratedRegex(@"err:wininet:[^\n]*failed: 12029[^\n]*")]
+    private static partial Regex UnreachableServer();
 
     [GeneratedRegex(@"curl: \((?:6|7|28|35|52|56)\)[^\n]*|curl: \(22\)[^\n]*error: (?:429|5\d\d)[^\n]*|curl: \(60\)[^\n]*certificate has expired[^\n]*")]
     private static partial Regex CurlFailure();

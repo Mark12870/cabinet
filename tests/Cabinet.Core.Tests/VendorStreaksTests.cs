@@ -37,6 +37,17 @@ public class VendorStreaksTests
     }
 
     [Fact]
+    public void APluginThatCannotConnectToItsVendorIsAnOutageAndAnyOtherWineErrorIsNot()
+    {
+        Assert.Equal(
+            "err:wininet:open_http_connection create_netconn failed: 12029",
+            VendorOutage.InPlugin(
+                "12:00:00 [Plugin-x] [Wine STDERR] 0148:err:wininet:open_http_connection create_netconn failed: 12029\n"));
+        Assert.Null(VendorOutage.InPlugin("0148:err:wininet:open_http_connection create_netconn failed: 12007"));
+        Assert.Null(VendorOutage.InPlugin("0148:fixme:wininet:InternetSetOptionW Option INTERNET_OPTION_DISABLE_AUTODIAL; STUB"));
+    }
+
+    [Fact]
     public void AnUnansweredOrOverloadedServerIsAnOutageAndARefusalIsNot()
     {
         Assert.NotNull(VendorOutage.Of(new HttpRequestException("Connection refused (example.com:443)")));
