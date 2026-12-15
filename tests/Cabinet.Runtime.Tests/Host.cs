@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace Cabinet.Runtime.Tests;
 
@@ -8,6 +9,7 @@ internal static class Host
     public const string App = "io.github.mark12870.cabinet";
 
     private static readonly TimeSpan TeardownPatience = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan RetirementPatience = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan TeardownTick = TimeSpan.FromMilliseconds(100);
 
     public static ProcessResult Run(string file, IReadOnlyList<string> arguments)
@@ -67,7 +69,7 @@ internal static class Host
                 continue;
             }
 
-            if (CommandLine(fields[2]).Contains(marker, StringComparison.Ordinal))
+            if (Regex.IsMatch(CommandLine(fields[2]), Regex.Escape(marker) + "(?![0-9])"))
             {
                 found.Add((fields[0], int.Parse(fields[1], CultureInfo.InvariantCulture)));
             }
@@ -78,6 +80,18 @@ internal static class Host
 
     public static void Kill(string instance) => Run("flatpak", ["kill", instance]);
 
+    public static void Retire(string app, string marker)
+    {
+        var deadline = DateTime.UtcNow + RetirementPatience;
+
+        foreach (var (_, sandbox) in Instances(app, marker))
+        {
+            AwaitExit(sandbox, deadline);
+        }
+
+        KillAll(app, marker);
+    }
+
     public static void KillAll(string app, string marker)
     {
         var instances = Instances(app, marker);
@@ -87,16 +101,16 @@ internal static class Host
             Kill(instance);
         }
 
+        var deadline = DateTime.UtcNow + TeardownPatience;
+
         foreach (var (_, sandbox) in instances)
         {
-            AwaitExit(sandbox);
+            AwaitExit(sandbox, deadline);
         }
     }
 
-    private static void AwaitExit(int pid)
+    private static void AwaitExit(int pid, DateTime deadline)
     {
-        var deadline = DateTime.UtcNow + TeardownPatience;
-
         while (Running(pid) && DateTime.UtcNow < deadline)
         {
             Thread.Sleep(TeardownTick);

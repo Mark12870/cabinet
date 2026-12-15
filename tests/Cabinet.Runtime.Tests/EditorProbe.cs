@@ -45,14 +45,15 @@ internal static class EditorProbe
         string format,
         params string[] extra)
     {
+        using var display = Display.Start();
+
         try
         {
-            using var display = Display.Start();
             return Drive(display, home, probe, trace, plugin, format, extra, session, environment);
         }
         finally
         {
-            Host.KillAll(Host.App, session);
+            Host.Retire(Host.App, session);
             Host.Discard(session);
         }
     }

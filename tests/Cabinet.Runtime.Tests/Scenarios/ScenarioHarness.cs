@@ -378,32 +378,40 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         Directory.CreateDirectory(output);
         var wrapper = EditorProbe.Wrapper(Path.Combine(root, "bin"), display, Home, socket);
 
-        var result = await Run(
-            "dotnet",
-            [
-                ProbeProgram.Path,
-                "audio-render",
-                plugin,
-                format,
-                mix,
-                output,
-                binaries,
-                audio ? "1" : "0",
-                note.ToString(CultureInfo.InvariantCulture),
-                state,
-                click,
-            ],
-            display,
-            ProbePatience,
-            info =>
-            {
-                var yabridge = Path.Combine(Host.Location(), "files", "lib", "yabridge");
-                info.Environment["PATH"] = $"{wrapper}:{yabridge}:/usr/bin:/bin";
-                info.Environment["WINELOADER"] = Path.Combine(yabridge, "cabinet-wine");
-                info.Environment["YABRIDGE_TEMP_DIR"] = socket;
-                info.Environment["YABRIDGE_NO_WATCHDOG"] = "1";
-                RuntimeTestEnvironment.OwnHome(info, Home);
-            });
+        ScenarioProcessResult result;
+        try
+        {
+            result = await Run(
+                "dotnet",
+                [
+                    ProbeProgram.Path,
+                    "audio-render",
+                    plugin,
+                    format,
+                    mix,
+                    output,
+                    binaries,
+                    audio ? "1" : "0",
+                    note.ToString(CultureInfo.InvariantCulture),
+                    state,
+                    click,
+                ],
+                display,
+                ProbePatience,
+                info =>
+                {
+                    var yabridge = Path.Combine(Host.Location(), "files", "lib", "yabridge");
+                    info.Environment["PATH"] = $"{wrapper}:{yabridge}:/usr/bin:/bin";
+                    info.Environment["WINELOADER"] = Path.Combine(yabridge, "cabinet-wine");
+                    info.Environment["YABRIDGE_TEMP_DIR"] = socket;
+                    info.Environment["YABRIDGE_NO_WATCHDOG"] = "1";
+                    RuntimeTestEnvironment.OwnHome(info, Home);
+                });
+        }
+        finally
+        {
+            EndSession();
+        }
 
         File.WriteAllText(Path.Combine(output, "render.log"), result.Said);
         Assert.True(result.ExitCode == 0, result.Said);
@@ -510,6 +518,12 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         Assert.True(colours >= 16, $"the popup held only {colours} colours: {result.Said}");
         Assert.Equal("yes", found.Groups[5].Value);
         Assert.Equal("alive", found.Groups[6].Value);
+    }
+
+    private void EndSession()
+    {
+        Host.Retire(Host.App, socket);
+        Host.Discard(socket);
     }
 
     public void Dispose()
