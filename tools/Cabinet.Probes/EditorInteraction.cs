@@ -160,7 +160,7 @@ internal sealed unsafe partial class EditorInteraction
                 var (unpressed, steady) = desktop.AwaitSteady(window, shots, "unpressed", () => Turn(10));
                 Note(steady ? $"steady before {x} {y}" : $"still changing before {x} {y}");
                 desktop.Run("xdotool", "mousemove", "--window", window, x, y);
-                Turn(4);
+                Turn(Settle);
                 desktop.Run("xdotool", "click", "1");
                 desktop.Run("xdotool", "mousemove", "0", "0");
                 Note(string.Create(CultureInfo.InvariantCulture, $"clicked {x} {y}, answered after {Answered(window, unpressed):F1}s"));
