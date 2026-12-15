@@ -574,7 +574,7 @@ internal sealed unsafe partial class EditorInteraction
         Turn(4);
         var hit = false;
 
-        foreach (var (across, down) in new[] { (0, -1), (0, 1), (-1, 0), (1, 0), (1, -1) })
+        foreach (var (across, down) in new[] { (0, -1), (0, 1), (-1, 0), (1, 0) })
         {
             foreach (var swing in Swing)
             {

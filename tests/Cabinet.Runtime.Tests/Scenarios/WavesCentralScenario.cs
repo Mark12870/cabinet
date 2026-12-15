@@ -46,7 +46,7 @@ public sealed partial class WavesCentralScenario(WavesCentralScenario.Installed 
 
     public sealed partial class Installed() : InstalledEntry(Id)
     {
-        public const string Shell = "WaveShell1-VST3 17.1_x64.vst3";
+        public const string Shell = "WaveShell1-VST3 17.9_x64.vst3";
 
         private const string References = "tests/Cabinet.Runtime.Tests/Scenarios/References/";
 

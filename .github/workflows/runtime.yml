@@ -89,7 +89,14 @@ jobs:
             exit 0
           fi
 
-          ( docker pull "${IMAGE}" > pull.log 2>&1; echo "$?" > pull.status ) &
+          (
+            status=1
+            for attempt in 1 2 3; do
+              docker pull "${IMAGE}" >> pull.log 2>&1 && { status=0; break; }
+              sleep 15
+            done
+            echo "${status}" > pull.status
+          ) &
           echo "$!" > pull.pid
 
       # The month is in the key and there is no fallback key on purpose: the vendors' fixtures are
