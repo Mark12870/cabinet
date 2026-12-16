@@ -575,7 +575,8 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
             Directory.CreateDirectory(kept);
             foreach (var prefix in Directory.EnumerateDirectories(prefixes))
             {
-                foreach (var log in Directory.EnumerateFiles(prefix, Layout.WineLog + "*"))
+                foreach (var log in Directory.EnumerateFiles(prefix, Layout.WineLog + "*")
+                             .Concat(Directory.EnumerateFiles(prefix, Layout.LaunchLog + "*")))
                 {
                     File.Copy(log, Path.Combine(kept, Path.GetFileName(prefix) + Path.GetFileName(log)), overwrite: true);
                 }
