@@ -17,7 +17,8 @@ session it saved. `secrets.env` and the repository secrets hold these keys:
 
 Vendors that limit an account's devices count a computer by what Wine reports for it, so every run
 is one of two computers. The Plugins workflow starts its container as `ci` with the MAC
-`02:00:00:ca:b1:01`, which `WorkflowTests` guards; the toolbox is `toolbx` with the host's MAC. After
+`02:00:00:ca:b1:01`, which `WorkflowTests` guards; the toolbox is `toolbx` with the host's MAC. sonible
+keeps its trial against the `ci` name and MAC, so its scenarios run on a fresh computer each run. After
 every install the harness writes one synthetic `MachineGuid` into the Windows prefix, and Wine
 reports volume serial 0 for each prefix's `C:`.
 

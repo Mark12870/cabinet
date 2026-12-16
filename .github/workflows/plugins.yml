@@ -79,6 +79,7 @@ jobs:
     with:
       suite: scenarios
       scenarios: ${{ matrix.classes }}
+      machine: ${{ matrix.machine }}
       artifact_name: runtime-${{ matrix.shard }}
     secrets:
       EMAIL: ${{ secrets.EMAIL }}

@@ -59,4 +59,28 @@ public class ScenarioShardsTests
         Assert.Equal(["A", "C", "ImapOtpTests"], shards[0].Classes);
         Assert.Equal(["B", "D"], shards[1].Classes);
     }
+
+    [Fact]
+    public void DealsTheScenariosWhoseTrialIsKeptPerMachineToAShardOfTheirOwnOnAFreshMachine()
+    {
+        var shards = ScenarioShards.Deal(Spent, [.. Spent.Keys], 2, new HashSet<string>(["Slow", "Quick"]));
+
+        Assert.Equal(3, shards.Count);
+        Assert.Equal(["Slow", "Quick"], shards[2].Classes);
+        Assert.True(shards[2].FreshMachine);
+        Assert.DoesNotContain(shards.Take(2), shard => shard.FreshMachine);
+        Assert.Equal(["Slowest"], shards[0].Classes);
+        Assert.Equal(["Middle", "Quicker", "Quickest", "ImapOtpTests"], shards[1].Classes);
+    }
+
+    [Fact]
+    public void EveryVendorWhoseTrialIsKeptPerMachineIsInTheLibrary() =>
+        Assert.All(ScenarioShards.TrialPerMachine, vendor => Assert.True(Directory.Exists(Repo.Path("data/library/" + vendor)), vendor));
+
+    [Fact]
+    public void RunsACatalogueBatchOnAFreshMachineOnlyWhenEveryEntryKeepsItsTrialPerMachine()
+    {
+        Assert.Equal("fresh", ScenarioShards.MachineFor(["sonible/pure-comp.yml", "sonible/pure-verb.yml"]));
+        Assert.Equal("ci", ScenarioShards.MachineFor(["sonible/pure-comp.yml", "plugin-alliance/bx-console.yml"]));
+    }
 }

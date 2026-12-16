@@ -600,11 +600,23 @@ internal sealed unsafe partial class EditorInteraction
             }
         }
 
-        desktop.Run("xdotool", "mousemove", Text(x + Swing[^1]), Text(y - Swing[^1]));
-        Turn(3);
         desktop.Run("xdotool", "mouseup", "1");
         Turn(4);
         hit = hit || Moved(index, original);
+
+        if (!hit)
+        {
+            desktop.Run("xdotool", "mousemove", Text(x), Text(y));
+            Turn(4);
+            desktop.Run("xdotool", "mousedown", "1");
+            Turn(4);
+            desktop.Run("xdotool", "mousemove", Text(x), Text(y - Swing[^1]));
+            Turn(3);
+            desktop.Run("xdotool", "mouseup", "1");
+            Turn(4);
+            hit = Moved(index, original);
+        }
+
         var shot = Look(window, $"aim-{name}");
         host.SetParameterValue(0, index, original);
         Turn(6);

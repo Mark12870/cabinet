@@ -25,6 +25,10 @@ on:
         description: The scenario classes of one shard, in the order to start them
         type: string
         default: ''
+      machine:
+        description: ci for the one pinned computer, fresh for a new one whose trials start over
+        type: string
+        default: ci
     secrets:
       EMAIL:
         required: false
@@ -142,10 +146,19 @@ jobs:
       # extra-data ref needs the fuse device. Line 6 knows a computer by the name Wine takes from
       # the hostname, and Plugin Alliance by that name and the network adapter's MAC, so a container
       # ID or a random MAC would spend one of a test account's computers on every run: every run is
-      # the one computer named ci, with one MAC.
+      # the one computer named ci, with one MAC. A vendor that keeps its trial against that computer
+      # runs on a fresh one instead.
       - name: Start the container
+        env:
+          MACHINE: ${{ inputs.machine }}
         run: |
-          docker run --detach --name "${CONTAINER}" --hostname ci --mac-address 02:00:00:ca:b1:01 --privileged --device /dev/fuse \
+          host=ci
+          mac=02:00:00:ca:b1:01
+          if [ "${MACHINE}" = fresh ]; then
+            host="ci-$(openssl rand -hex 4)"
+            mac="02:00:$(openssl rand -hex 4 | sed 's/../&:/g; s/:$//')"
+          fi
+          docker run --detach --name "${CONTAINER}" --hostname "${host}" --mac-address "${mac}" --privileged --device /dev/fuse \
             --volume "${PWD}:/src" "${{ steps.image.outputs.from }}" sleep infinity
 
       # On the pulled image too: a package listed after the image was made reaches it only here,

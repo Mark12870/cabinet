@@ -32,6 +32,7 @@ jobs:
       pull-requests: read
     outputs:
       selection_json: ${{ steps.validate.outputs.selection_json }}
+      machine: ${{ steps.validate.outputs.machine }}
       head: ${{ steps.validate.outputs.head }}
       base: ${{ steps.validate.outputs.base }}
       pr: ${{ steps.validate.outputs.pr }}
@@ -120,6 +121,7 @@ jobs:
              ([.[].path] | sort) == ($paths | sort)' <<< "$selection" >/dev/null
           selection_json=$(jq -c . <<< "$selection")
           echo "selection_json=$selection_json" >> "$GITHUB_OUTPUT"
+          echo "machine=$(dotnet "${RUNNER_TEMP}/ci/Cabinet.Ci.dll" scenario-machine "${entry_paths[@]#data/library/}")" >> "$GITHUB_OUTPUT"
           echo "head=$HEAD" >> "$GITHUB_OUTPUT"
           echo "base=$BASE" >> "$GITHUB_OUTPUT"
           echo "pr=$PR" >> "$GITHUB_OUTPUT"
@@ -158,6 +160,7 @@ jobs:
       suite: scenarios
       selection_json: ${{ needs.candidate.outputs.selection_json }}
       checkout_ref: ${{ needs.candidate.outputs.checkout_sha }}
+      machine: ${{ needs.candidate.outputs.machine }}
       artifact_name: runtime-candidates
     secrets:
       EMAIL: ${{ secrets.EMAIL }}

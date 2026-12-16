@@ -17,12 +17,17 @@ public class WorkflowTests
     private static readonly string[] Redistributable = ["GPL-3.0", "LGPL-3.0"];
 
     [Fact]
-    public void EveryRuntimeContainerIsTheSameComputerToVendorLicensing()
+    public void EveryRuntimeContainerIsTheSameComputerToVendorLicensingUnlessItsShardAsksForAFreshOne()
     {
-        var started = Runtime.Concat(Fixtures).Where(line => line.Contains("docker run ")).ToList();
+        var fixtures = Assert.Single(Fixtures, line => line.Contains("docker run "));
+        var runtime = Assert.Single(Runtime, line => line.Contains("docker run "));
 
-        Assert.Equal(2, started.Count);
-        Assert.All(started, line => Assert.Contains("--hostname ci --mac-address 02:00:00:ca:b1:01 ", line, StringComparison.Ordinal));
+        Assert.Contains("--hostname ci --mac-address 02:00:00:ca:b1:01 ", fixtures, StringComparison.Ordinal);
+        Assert.Contains("--hostname \"${host}\" --mac-address \"${mac}\" ", runtime, StringComparison.Ordinal);
+        Assert.Contains("          host=ci", Runtime);
+        Assert.Contains("          mac=02:00:00:ca:b1:01", Runtime);
+        Assert.Contains("          if [ \"${MACHINE}\" = fresh ]; then", Runtime);
+        Assert.Contains("      machine: ${{ matrix.machine }}", Plugins);
     }
 
     [Fact]
