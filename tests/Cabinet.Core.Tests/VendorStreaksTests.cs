@@ -24,6 +24,16 @@ public class VendorStreaksTests
     }
 
     [Fact]
+    public void AWinetricksStepThatCannotReachItsMirrorIsAnOutage()
+    {
+        Assert.Equal(
+            "Winetricks could not reach web.archive.org",
+            VendorOutage.InInstall("Failed to connect (hostname='web.archive.org', errno=111)\nSHA256 mismatch!\ncabinet: Waves Central's Winetricks dependencies exited with 1"));
+        Assert.Null(VendorOutage.InInstall("SHA256 mismatch!\ncabinet: Waves Central's Winetricks dependencies exited with 1"));
+        Assert.Null(VendorOutage.InInstall("Failed to connect (hostname='web.archive.org', errno=111)\nthe installer exited with 1"));
+    }
+
+    [Fact]
     public void AVendorsExpiredCertificateIsAnOutageAndAnyOtherCertificateFailureIsNot()
     {
         Assert.Equal(
