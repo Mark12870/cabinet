@@ -19,13 +19,15 @@ internal sealed class ImapOtp(string sender, string evidence, IReadOnlyDictionar
         "INTERNALDATE \" ?(?<time>[^\"]+) (?<zone>[+-][0-9]{2})(?<minutes>[0-9]{2})\"", RegexOptions.CultureInvariant);
     private static readonly Regex SixDigits = new(@"(?<![\d#])\d{6}(?!\d)", RegexOptions.CultureInvariant);
 
+    private static readonly TimeSpan ClockSkew = TimeSpan.FromSeconds(30);
+
     public async Task<(string Code, uint Uid)> WaitForCodeAsync(
-        TimeSpan validity,
+        DateTimeOffset requested,
         TimeSpan timeout,
         CancellationToken cancellationToken = default)
     {
         var deadline = DateTimeOffset.UtcNow + timeout;
-        var oldest = DateTimeOffset.UtcNow - validity;
+        var oldest = requested - ClockSkew;
         var rejected = new HashSet<uint>();
 
         while (true)

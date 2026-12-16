@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Cabinet.Runtime.Tests.Scenarios;
 
@@ -77,8 +78,6 @@ public sealed class CymaticsHubScenario(CymaticsHubScenario.Installed installed)
 
         private static readonly TimeSpan Downloading = TimeSpan.FromMinutes(10);
 
-        private static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(15);
-
         private protected override async Task Install(Display display)
         {
             await base.Install(display);
@@ -127,18 +126,30 @@ public sealed class CymaticsHubScenario(CymaticsHubScenario.Installed installed)
             browser.Go(url);
             browser.Await(() => browser.Shows("input[autocomplete=email]"), Opening, "the Cymatics email page");
             browser.Type("input[autocomplete=email]", credentials["EMAIL"]);
+            var requested = DateTimeOffset.UtcNow;
             browser.Press("Submit");
             browser.Await(
                 () => browser.Shows("input[autocomplete=one-time-code]"),
                 Opening,
                 "the Cymatics verification page");
             var mailbox = new ImapOtp("Cymatics", evidence, credentials);
-            var (code, message) = await mailbox.WaitForCodeAsync(CodeLifetime, Opening, TestContext.Current.CancellationToken);
+            var (code, message) = await mailbox.WaitForCodeAsync(requested, Opening, TestContext.Current.CancellationToken);
+            await mailbox.DeleteAsync(message, TestContext.Current.CancellationToken);
             browser.Type("input[autocomplete=one-time-code]", code);
-            var link = browser.Await(
-                () => browser.Requests().FirstOrDefault(request => request.StartsWith(Scheme, StringComparison.Ordinal)),
-                Opening,
-                "the link back to Cymatics Hub");
+            string link;
+
+            try
+            {
+                link = browser.Await(
+                    () => browser.Requests().FirstOrDefault(request => request.StartsWith(Scheme, StringComparison.Ordinal)),
+                    Opening,
+                    "the link back to Cymatics Hub");
+            }
+            catch (TimeoutException) when (Overloaded(browser) is { } status)
+            {
+                throw new VendorUnavailableException($"Cymatics answered the sign-in with {status}");
+            }
+
             var handoff = Query(link, "handoff");
             using var client = new HttpClient { BaseAddress = new Uri(Api) };
             using var response = await client.PostAsJsonAsync(
@@ -149,8 +160,13 @@ public sealed class CymaticsHubScenario(CymaticsHubScenario.Installed installed)
             var auth = JsonNode.Parse(await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken))!.AsObject();
             Assert.True(auth["success"]?.GetValue<bool>(), "Cymatics rejected the browser sign-in handoff");
             Save(auth);
-            await mailbox.DeleteAsync(message, TestContext.Current.CancellationToken);
         }
+
+        private static string? Overloaded(Browser browser) =>
+            Regex.Match(browser.Script("return document.body ? document.body.innerText : ''")?.GetValue<string>() ?? "", @"""status"": ?(429|5\d\d)\b")
+                is { Success: true } found
+                ? found.Groups[1].Value
+                : null;
 
         private void Save(JsonObject auth)
         {
