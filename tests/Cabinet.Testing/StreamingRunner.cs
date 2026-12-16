@@ -24,6 +24,7 @@ public sealed class StreamingRunner(params string[] lines) : IProcessRunner
             onOutput?.Invoke(line);
         }
 
+        WineBoot.Finish(args, env);
         return new ProcessResult(0, "", "");
     }
 }

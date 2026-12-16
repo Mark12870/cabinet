@@ -211,6 +211,34 @@ public sealed class PrefixesTests : IDisposable
     }
 
     [Fact]
+    public void AFirstBootThatStopsHalfwayIsEndedAndBootedAgainFromTheStart()
+    {
+        Directory.CreateDirectory(Layout.PrefixPath("gadget"));
+        File.WriteAllText(Layout.PrefixUpdateStamp("gadget"), "");
+        var recorder = new RecordingRunner(acts: WineBoot.FinishingOnly(Layout.PrefixPath("gadget"), boot: 2), finishesBoots: false);
+
+        new Prefixes(Layout, recorder).Prepare("gadget", null, null);
+
+        Assert.Equal(
+            [["wineboot", "--init"], ["-k"], ["-w"], ["wineboot", "--init"]],
+            recorder.Ran.Take(4).Select(call => call.Arguments));
+        Assert.False(File.Exists(Layout.PrefixUpdateStamp("gadget")));
+    }
+
+    [Fact]
+    public void APrefixWineCannotFinishSettingUpTwiceIsReportedAsSuch()
+    {
+        Directory.CreateDirectory(Layout.PrefixPath("gadget"));
+        var recorder = new RecordingRunner(finishesBoots: false);
+
+        var thrown = Assert.Throws<InvalidOperationException>(
+            () => new Prefixes(Layout, recorder).Prepare("gadget", null, null));
+
+        Assert.Equal("Wine could not finish setting up 'gadget'", thrown.Message);
+        Assert.Equal(2, recorder.Ran.Count(call => call.Arguments.Contains("--init")));
+    }
+
+    [Fact]
     public void CreatingAPrefixThatIsAlreadyThereLeavesItsRunnerAlone()
     {
         Directory.CreateDirectory(Layout.PrefixPath("gadget"));

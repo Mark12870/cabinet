@@ -7,7 +7,8 @@ public sealed class RecordingRunner(
     Func<IReadOnlyList<string>, int>? exits = null,
     Func<IReadOnlyList<string>, string>? outputs = null,
     bool dawSession = false,
-    Action? paths = null) : IProcessRunner
+    Action? paths = null,
+    bool finishesBoots = true) : IProcessRunner
 {
     private readonly List<Call> calls = [];
     private int joining;
@@ -86,7 +87,13 @@ public sealed class RecordingRunner(
         try
         {
             acts?.Invoke(args);
-            return Logged(new ProcessResult(exits?.Invoke(args) ?? 0, outputs?.Invoke(args) ?? "", ""), logTo);
+            var result = new ProcessResult(exits?.Invoke(args) ?? 0, outputs?.Invoke(args) ?? "", "");
+            if (finishesBoots && result.Ok)
+            {
+                WineBoot.Finish(args, env);
+            }
+
+            return Logged(result, logTo);
         }
         finally
         {

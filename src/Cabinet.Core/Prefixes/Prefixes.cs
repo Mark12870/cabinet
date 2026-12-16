@@ -143,6 +143,11 @@ public sealed partial class Prefixes(Layout layout, IProcessRunner runner)
         return Prepare(name, runnerName, onOutput);
     }
 
+    private bool Boot(string name, Action<string>? onOutput) =>
+        RunMaintenance(name, "wineboot", ["--init"], onOutput, Unattended).Ok &&
+        File.Exists(Path.Combine(layout.PrefixSystem32(name), "kernel32.dll")) &&
+        File.Exists(Path.Combine(layout.PrefixSysWow64(name), "kernel32.dll"));
+
     internal Prefix Prepare(string name, string? runnerName, Action<string>? onOutput)
     {
         var path = layout.PrefixPath(name);
@@ -157,11 +162,15 @@ public sealed partial class Prefixes(Layout layout, IProcessRunner runner)
 
         if (!Directory.Exists(Path.Combine(path, "dosdevices")))
         {
-            var result = RunMaintenance(name, "wineboot", ["--init"], onOutput, Unattended);
-            if (!result.Ok)
+            if (!Boot(name, onOutput))
             {
-                throw new InvalidOperationException(
-                    $"wineboot failed for '{name}' with exit code {result.ExitCode}");
+                Run(name, "wineserver", ["-k"]);
+                Run(name, "wineserver", ["-w"]);
+                File.Delete(layout.PrefixUpdateStamp(name));
+                if (!Boot(name, onOutput))
+                {
+                    throw new InvalidOperationException($"Wine could not finish setting up '{name}'");
+                }
             }
 
             var quiet = RunRegistry(name, NoCrashDialog, onOutput);

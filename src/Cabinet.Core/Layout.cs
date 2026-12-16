@@ -297,6 +297,9 @@ public sealed class Layout
     public string PrefixDriveC(string name) =>
         Path.Combine(PrefixPath(name), "drive_c");
 
+    public string PrefixUpdateStamp(string name) =>
+        Path.Combine(PrefixPath(name), ".update-timestamp");
+
     public string PrefixSystem32(string name) =>
         Path.Combine(PrefixPath(name), "drive_c", "windows", "system32");
 
