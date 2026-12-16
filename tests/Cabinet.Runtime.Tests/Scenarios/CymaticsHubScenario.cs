@@ -3,7 +3,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 
 namespace Cabinet.Runtime.Tests.Scenarios;
 
@@ -136,19 +135,10 @@ public sealed class CymaticsHubScenario(CymaticsHubScenario.Installed installed)
             var (code, message) = await mailbox.WaitForCodeAsync(requested, Opening, TestContext.Current.CancellationToken);
             await mailbox.DeleteAsync(message, TestContext.Current.CancellationToken);
             browser.Type("input[autocomplete=one-time-code]", code);
-            string link;
-
-            try
-            {
-                link = browser.Await(
-                    () => browser.Requests().FirstOrDefault(request => request.StartsWith(Scheme, StringComparison.Ordinal)),
-                    Opening,
-                    "the link back to Cymatics Hub");
-            }
-            catch (TimeoutException) when (Overloaded(browser) is { } status)
-            {
-                throw new VendorUnavailableException($"Cymatics answered the sign-in with {status}");
-            }
+            var link = browser.Await(
+                () => browser.Requests().FirstOrDefault(request => request.StartsWith(Scheme, StringComparison.Ordinal)),
+                Opening,
+                "the link back to Cymatics Hub");
 
             var handoff = Query(link, "handoff");
             using var client = new HttpClient { BaseAddress = new Uri(Api) };
@@ -161,12 +151,6 @@ public sealed class CymaticsHubScenario(CymaticsHubScenario.Installed installed)
             Assert.True(auth["success"]?.GetValue<bool>(), "Cymatics rejected the browser sign-in handoff");
             Save(auth);
         }
-
-        private static string? Overloaded(Browser browser) =>
-            Regex.Match(browser.Script("return document.body ? document.body.innerText : ''")?.GetValue<string>() ?? "", @"""status"": ?(429|5\d\d)\b")
-                is { Success: true } found
-                ? found.Groups[1].Value
-                : null;
 
         private void Save(JsonObject auth)
         {

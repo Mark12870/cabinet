@@ -11,6 +11,8 @@ namespace Cabinet.Runtime.Tests.Scenarios;
 internal sealed class Browser : IDisposable
 {
     private static readonly TimeSpan Beat = TimeSpan.FromSeconds(1);
+    private static readonly Regex ServerRefusal = new(
+        @"(?:HTTP ERROR |""status"": ?)(?<status>429|5\d\d)\b", RegexOptions.CultureInvariant);
 
     private readonly string evidence;
     private readonly Process driver;
@@ -93,7 +95,27 @@ internal sealed class Browser : IDisposable
         catch (TimeoutException)
         {
             Keep(what);
+            if (Refusal() is { } refusal)
+            {
+                throw new VendorUnavailableException(refusal);
+            }
+
             throw;
+        }
+    }
+
+    private string? Refusal()
+    {
+        try
+        {
+            return ServerRefusal.Match(Script("return document.body ? document.body.innerText : ''")?.GetValue<string>() ?? "")
+                is { Success: true } found
+                ? $"{Path()} answered {found.Groups["status"].Value}"
+                : null;
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
         }
     }
 
