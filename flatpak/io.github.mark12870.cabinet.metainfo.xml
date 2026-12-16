@@ -46,6 +46,15 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.55.0" date="2026-12-16">
+      <description>
+        <p>Add Complete Access Hub</p>
+        <ul>
+          <li>Install Slate Digital's Complete Access Hub from the Library, with sign-in links handed back to the app</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.54.1" date="2026-12-14">
       <description>
         <p>Update Decent Sampler</p>
