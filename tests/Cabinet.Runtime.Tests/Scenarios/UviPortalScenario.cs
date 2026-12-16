@@ -98,8 +98,8 @@ public sealed class UviPortalScenario(UviPortalScenario.Installed installed)
                 () => manager.Shows(window, SignedIn, Sidebar), window, "the signed-in Portal", Answering, CredentialFields);
 
             await Harness.SendText(display, Title, 100, 313, "");
-            manager.Until(
-                () => manager.Shows(window, PlayerToInstall, InstallButton), window, "UVI Player to install", Answering);
+            manager.UntilServedBy(
+                Portal, () => manager.Shows(window, PlayerToInstall, InstallButton), window, "UVI Player to install", Opening);
             await Harness.SendText(display, Title, 847, 346, "");
             manager.Until(
                 () => Harness.Holds("VST3", Bridges["VST3"]) && manager.Shows(window, PlayerInstalled, InstalledButton),
