@@ -46,8 +46,9 @@ description: Test or diagnose Cabinet catalogue entries at runtime through an is
 
 5. Before changing configuration, compare the complete nearest working entry and
    any relevant upstream or community installation procedure. Change one variable
-   at a time. A step that fails only sometimes gets its cause named, reproduced under CI load with
-   `scripts/runtime-ci-local.sh`, before it gets a retry, a second check or a looser assertion.
+   at a time. A step that fails only sometimes gets its cause named before it gets a retry, a second check or a
+   looser assertion: from the CI artifacts when they show it, else reproduced under CI load with
+   `scripts/runtime-ci-local.sh`.
 
 6. Treat a manager launch as successful only when its expected window, renderer or
    helper processes, and launch log all agree that it is usable. Process survival

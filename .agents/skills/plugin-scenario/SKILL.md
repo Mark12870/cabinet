@@ -78,8 +78,9 @@ description: Write, run or debug an end-to-end runtime scenario for one Cabinet 
       positions, on `VerifyEditor` and on `Play` alike; `click.log` beside
       `render.log` shows where each press landed.
 
-6. For a failed `Plugins` run, list every attempt that did not pass, with its reason; it works while the run is
-   still going, and keeps the failed shards' artifacts in `~/.cache/cabinet-plugins/<run>/`:
+6. For a `Plugins` run, list every attempt that did not pass, a first try that a retry then passed included, with
+   its reason; it works while the run is still going, and keeps those shards' artifacts in
+   `~/.cache/cabinet-plugins/<run>/`:
 
    ```sh
    scripts/plugins-failures.sh [<run>]
@@ -104,6 +105,15 @@ description: Write, run or debug an end-to-end runtime scenario for one Cabinet 
    ran, and have the scenario's `Installed`
    override `Settle(home)` to write that answer before the editor opens. A dialog that asks for a licence, a sign-in or
    a key cannot be answered this way; that entry is set aside in `docs/TESTS.md`.
+
+   A change to `tools/Cabinet.Probes/EditorInteraction.cs` reaches every scenario, so before it is pushed it passes
+   the editor canaries, whose controls each press differently: a wide button that acts on release, a reversed knob,
+   a checkbox that changes only a few pixels, an editor slow to take input. The run spends one Plugin Alliance
+   activation:
+
+   ```sh
+   scripts/run-scenarios.sh PureDeessScenario InmusicSoftwareCenterScenario AtomsScenario PaInstallationManagerScenario HumanoidScenario
+   ```
 
    `AIM=none` on an editor that draws and reacts can mean its knobs are the plugin's own settings rather than host
    parameters. Check `parameters.txt`: if nothing there is a control the editor shows, pass

@@ -83,4 +83,18 @@ public class ScenarioShardsTests
         Assert.Equal("fresh", ScenarioShards.MachineFor(["sonible/pure-comp.yml", "sonible/pure-verb.yml"]));
         Assert.Equal("ci", ScenarioShards.MachineFor(["sonible/pure-comp.yml", "plugin-alliance/bx-console.yml"]));
     }
+
+    [Fact]
+    public void EveryEditorCanaryThePluginScenarioSkillRunsIsAScenario()
+    {
+        var canaries = File.ReadLines(Repo.Path(".agents/skills/plugin-scenario/SKILL.md"))
+            .Single(line => line.TrimStart().StartsWith("scripts/run-scenarios.sh PureDeessScenario ", StringComparison.Ordinal))
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Skip(1)
+            .ToList();
+
+        Assert.NotEmpty(canaries);
+        Assert.All(canaries, canary => Assert.True(
+            File.Exists(Repo.Path($"tests/Cabinet.Runtime.Tests/Scenarios/{canary}.cs")), canary));
+    }
 }

@@ -27,7 +27,6 @@ internal sealed class ImapOtp(string sender, string evidence, IReadOnlyDictionar
         CancellationToken cancellationToken = default)
     {
         var deadline = DateTimeOffset.UtcNow + timeout;
-        var oldest = requested - ClockSkew;
         var rejected = new HashSet<uint>();
 
         while (true)
@@ -36,7 +35,7 @@ internal sealed class ImapOtp(string sender, string evidence, IReadOnlyDictionar
             poll.CancelAfter(PollLimit);
             try
             {
-                if (await Newest(oldest, rejected, poll.Token) is { } found)
+                if (await Newest(requested, rejected, poll.Token) is { } found)
                 {
                     return found;
                 }
@@ -79,17 +78,21 @@ internal sealed class ImapOtp(string sender, string evidence, IReadOnlyDictionar
         return candidates.Count == 1 ? candidates[0].Value : null;
     }
 
+    internal static bool SentFor(DateTimeOffset? received, DateTimeOffset requested) =>
+        received >= requested - ClockSkew;
+
     private async Task<(string Code, uint Uid)?> Newest(
-        DateTimeOffset oldest,
+        DateTimeOffset requested,
         HashSet<uint> rejected,
         CancellationToken cancellationToken)
     {
         await using var mailbox = await Connect(cancellationToken);
-        var uids = await mailbox.UidsSince(oldest, cancellationToken);
-        Log($"since {oldest:HH:mm:ss}: [{string.Join(' ', uids)}]");
+        var uids = await mailbox.UidsSince(requested - ClockSkew, cancellationToken);
+        Log($"since {requested - ClockSkew:HH:mm:ss}: [{string.Join(' ', uids)}]");
         foreach (var uid in uids.Where(uid => !rejected.Contains(uid)).OrderDescending())
         {
-            if (await mailbox.Received(uid, cancellationToken) is not { } received || received < oldest)
+            var received = await mailbox.Received(uid, cancellationToken);
+            if (!SentFor(received, requested))
             {
                 rejected.Add(uid);
                 continue;

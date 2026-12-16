@@ -580,11 +580,28 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
                 {
                     File.Copy(log, Path.Combine(kept, Path.GetFileName(prefix) + Path.GetFileName(log)), overwrite: true);
                 }
+
+                File.WriteAllText(Path.Combine(kept, Path.GetFileName(prefix) + ".boot.txt"), BootState(Path.GetFileName(prefix)));
             }
         }
     }
 
     private string Data => Path.Combine(Home, ".var", "app", Host.App, "data");
+
+    private string BootState(string prefix)
+    {
+        var layout = new Layout(Home, RuntimeTestEnvironment.RuntimeDirectory);
+        var stamp = layout.PrefixUpdateStamp(prefix);
+        var shared = Path.Combine(RuntimeTestEnvironment.RuntimeDirectory, ".flatpak", Host.App, "tmp");
+        string[] lines =
+        [
+            $"update stamp: {(File.Exists(stamp) ? File.ReadAllText(stamp).Trim() : "none")}",
+            $"system32 kernel32: {File.Exists(Path.Combine(layout.PrefixSystem32(prefix), "kernel32.dll"))}",
+            $"syswow64 kernel32: {File.Exists(Path.Combine(layout.PrefixSysWow64(prefix), "kernel32.dll"))}",
+            $"shared tmp: {(Directory.Exists(shared) ? string.Join(' ', Directory.EnumerateFileSystemEntries(shared).Select(Path.GetFileName)) : "missing")}",
+        ];
+        return string.Join('\n', lines) + "\n";
+    }
 
     private static string InstalledRunners =>
         Path.Combine(RuntimeTestEnvironment.Home, ".var", "app", Host.App, "data", "runners");

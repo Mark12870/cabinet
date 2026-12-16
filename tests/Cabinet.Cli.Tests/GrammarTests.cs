@@ -310,6 +310,13 @@ public sealed partial class GrammarTests : IDisposable
     }
 
     [Fact]
+    public void RunnerIsTheSameCommandAsRunners()
+    {
+        Assert.Equal(cli.Run("runners").Out, cli.Run("runner").Out);
+        Assert.Equal(4, cli.Run("runner", "rm", "wine-0").Exit);
+    }
+
+    [Fact]
     public void NarrowingTheLibraryByKindKeepsOnlyThatKind()
     {
         cli.Catalogue("thing", "Name: Thing\nKind: windows\nSource: byo\n");

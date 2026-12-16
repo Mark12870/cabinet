@@ -130,7 +130,7 @@ internal static partial class Program
             "enrol" or "enroll" => Enrol(line, layout),
             "new" => New(line, layout, runner),
             "library" => Library(line, layout, runner),
-            "runners" => Runners(line, layout, runner),
+            "runners" or "runner" => Runners(line, layout, runner),
             "use" => Use(line, layout, runner),
             "dxvk" => One(line, "a prefix name", name => InstallDxvk(layout, runner, name)),
             "ilok" => IlokCommand(line, layout, runner),

@@ -14,4 +14,22 @@ public sealed class ImapOtpTests
     {
         Assert.Equal(expected, ImapOtp.CodeFromMessage(message, "Cymatics"));
     }
+
+    [Theory]
+    [InlineData(-600, false)]
+    [InlineData(-31, false)]
+    [InlineData(-30, true)]
+    [InlineData(5, true)]
+    public void TakesOnlyACodeSentAfterThisSignInAskedForOneAllowingForClockSkew(int secondsAfterRequest, bool taken)
+    {
+        var requested = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
+        Assert.Equal(taken, ImapOtp.SentFor(requested.AddSeconds(secondsAfterRequest), requested));
+    }
+
+    [Fact]
+    public void NeverTakesAMessageWithoutAReceivedTime()
+    {
+        Assert.False(ImapOtp.SentFor(null, new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+    }
 }
