@@ -1148,6 +1148,7 @@ fn supervise(
         .is_some_and(|name| name.starts_with(YABRIDGE_HOST));
     let identity = yabridge_host.then(|| argv.get(3)).flatten();
     let mut seen: Option<(ProcessInfo, Option<PidFd>)> = None;
+    let mut named = false;
     let mut launcher = None;
     let mut launcher_ended = None;
     let launcher_exit = PidFd::of_child(child.id() as i32);
@@ -1189,10 +1190,15 @@ fn supervise(
         if let Some(expected) = expected.as_deref() {
             if let Some(observed) = seen.as_ref() {
                 let current: Vec<ProcessInfo> = process_info(observed.0.pid).into_iter().collect();
+                named = named || current.iter().any(|process| process.comm == expected);
 
                 if !alive(observed, &current, yabridge_host) {
-                    let status = finish(child, group, launcher, collecting);
-                    return Ended::new(status, "the plugin host ended");
+                    if named || launcher_ended.is_some_and(|ended| ended.elapsed() >= HOST_GRACE) {
+                        let status = finish(child, group, launcher, collecting);
+                        return Ended::new(status, "the plugin host ended");
+                    }
+
+                    seen = None;
                 }
             } else if let Some(found) = find_host(
                 &process_snapshot(),
@@ -1202,11 +1208,12 @@ fn supervise(
                 identity.map(OsString::as_os_str),
                 |pid| std::fs::read(format!("/proc/{pid}/cmdline")).ok(),
             ) {
-                if found.state == b'Z' {
+                if found.state == b'Z' && found.comm == expected {
                     let status = finish(child, group, launcher, collecting);
                     return Ended::new(status, "the plugin host's main thread had died");
                 }
 
+                named = found.comm == expected;
                 seen = Some((found.clone(), PidFd::open(&found)));
             } else if launcher_ended.is_some_and(|ended| ended.elapsed() >= HOST_GRACE) {
                 terminate_tree(group);
@@ -2247,6 +2254,64 @@ mod tests {
                 &[OsString::from("yabridge-host.exe.so")],
                 &mut session,
             );
+            sent.send((ended.status, ended.why)).unwrap();
+        });
+        let deadline = Instant::now() + Duration::from_secs(5);
+
+        while !ready.exists() && Instant::now() < deadline {
+            thread::sleep(TICK);
+        }
+
+        assert!(ready.exists());
+        assert!(matches!(
+            received.recv_timeout(Duration::from_millis(200)),
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+        ));
+        std::fs::write(&release, "").unwrap();
+        assert_eq!(
+            received.recv_timeout(Duration::from_secs(5)).unwrap(),
+            (0, "the plugin host ended")
+        );
+        supervising.join().unwrap();
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn a_wine_helper_carrying_the_hosts_socket_does_not_end_the_job_when_it_exits() {
+        let directory = std::env::temp_dir().join(format!(
+            "cabinet-host-helper-{}-{:?}",
+            std::process::id(),
+            thread::current().id()
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+        let ready = directory.join("ready");
+        let release = directory.join("release");
+        let socket = directory.join("plugin.sock");
+        let script = format!(
+            "import ctypes, os, subprocess, sys, time\n\
+             subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(1)', {socket:?}]).wait()\n\
+             pid = os.fork()\n\
+             if pid: raise SystemExit(0)\n\
+             ctypes.CDLL(None).prctl(15, b'yabridge-host.e', 0, 0, 0)\n\
+             open({ready:?}, 'w').close()\n\
+             while not os.path.exists({release:?}): time.sleep(0.02)\n",
+        );
+        let mut child = Command::new("python3")
+            .args(["-c", &script])
+            .process_group(0)
+            .spawn()
+            .unwrap();
+        let group = child.id() as i32;
+        let (_plugin, mut session) = UnixStream::pair().unwrap();
+        let (sent, received) = std::sync::mpsc::channel();
+        let argv = [
+            OsString::from("yabridge-host.exe.so"),
+            OsString::from("VST3"),
+            OsString::from("plugin.vst3"),
+            socket.clone().into_os_string(),
+        ];
+        let supervising = thread::spawn(move || {
+            let ended = supervise(&mut child, group, &argv, &mut session);
             sent.send((ended.status, ended.why)).unwrap();
         });
         let deadline = Instant::now() + Duration::from_secs(5);
