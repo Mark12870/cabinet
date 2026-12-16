@@ -123,7 +123,7 @@ internal sealed partial class Desktop(TimeSpan? limit = null, Action<string>? no
         var begun = Stopwatch.GetTimestamp();
         var shot = Capture(window, directory, name);
 
-        while (shot is not null && Colours(shot) <= 1 && Stopwatch.GetElapsedTime(begun) < PaintLimit)
+        while ((shot is null || Colours(shot) <= 1) && Stopwatch.GetElapsedTime(begun) < PaintLimit)
         {
             idle();
             shot = Capture(window, directory, name);

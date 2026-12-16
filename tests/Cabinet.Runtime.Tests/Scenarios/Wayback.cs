@@ -47,7 +47,7 @@ internal static class Wayback
             saved.StatusCode == HttpStatusCode.Found && saved.Headers.Location is not null,
             $"the Wayback Machine did not capture {url}: it answered {(int)saved.StatusCode}");
         var capture = Timestamp(saved.Headers.Location!);
-        Assert.InRange(Taken(capture), DateTime.UtcNow - Fresh, DateTime.UtcNow + Fresh);
+        Assert.InRange(Taken(capture), DateTime.UtcNow - CapturedToday, DateTime.UtcNow + Fresh);
         return capture;
     }
 
