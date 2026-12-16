@@ -440,7 +440,7 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         int still = 0)
     {
         var (plugin, format) = bridge;
-        var shots = Path.Combine(Artefacts, "editor", bridge.Label);
+        var shots = Unused(Path.Combine(Artefacts, "editor", bridge.Label));
         Directory.CreateDirectory(shots);
         var result = EditorProbe.RunIn(
             Home,
@@ -519,6 +519,11 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         Assert.Equal("yes", found.Groups[5].Value);
         Assert.Equal("alive", found.Groups[6].Value);
     }
+
+    private static string Unused(string directory) =>
+        Enumerable.Range(1, int.MaxValue)
+            .Select(attempt => attempt == 1 ? directory : $"{directory}-{attempt}")
+            .First(candidate => !Directory.Exists(candidate));
 
     private void EndSession()
     {

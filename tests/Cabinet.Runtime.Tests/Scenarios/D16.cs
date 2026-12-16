@@ -24,6 +24,17 @@ internal static class D16
             + $"{dialog.Email}\t{credentials["EMAIL"]}\n"
             + $"{dialog.Password}\t{credentials["PASSWORD"]}";
 
-        harness.VerifyEditor(bridge, controlsAreParameters: false, type: account, click: dialog.SignIn, still: 15);
+        var signingIn = DateTime.UtcNow;
+        harness.VerifyEditor(bridge, controlsAreParameters: false, type: account, click: dialog.SignIn, still: 30);
+        Assert.True(
+            Keys(harness).Any(key => File.GetLastWriteTimeUtc(key) >= signingIn),
+            "D16 wrote no key during the sign-in, so the evaluation did not start");
     }
+
+    private static IEnumerable<string> Keys(ScenarioHarness harness) =>
+        Directory.EnumerateDirectories(Path.Combine(harness.Prefix, "drive_c", "users"))
+            .Select(user => Path.Combine(user, "AppData", "Roaming", "D16 Group"))
+            .Where(Directory.Exists)
+            .SelectMany(Directory.EnumerateDirectories)
+            .SelectMany(product => Directory.EnumerateFiles(product, "*.d16key"));
 }

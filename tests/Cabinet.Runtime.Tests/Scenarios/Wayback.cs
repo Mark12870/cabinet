@@ -33,14 +33,25 @@ internal static class Wayback
             return newest;
         }
 
-        using var saved = await Downloads.Get(client, $"{Archive}/save/{url}");
+        HttpResponseMessage saved;
+        try
+        {
+            saved = await Downloads.Get(client, $"{Archive}/save/{url}");
+        }
+        catch (Exception unanswered) when (unanswered is HttpRequestException or TaskCanceledException
+                                           && ThisWeek(newest) is { } recent)
+        {
+            return recent;
+        }
+
+        using var _ = saved;
         if (saved.StatusCode == HttpStatusCode.TooManyRequests || (int)saved.StatusCode >= 500)
         {
             Assert.True(
-                newest is not null && Taken(newest) > DateTime.UtcNow - CapturedThisWeek,
+                ThisWeek(newest) is not null,
                 $"the Wayback Machine could not capture {url}: its save service answered {(int)saved.StatusCode} "
                 + $"and its replay {replay}, with no capture from this week");
-            return newest;
+            return newest!;
         }
 
         Assert.True(
@@ -59,6 +70,9 @@ internal static class Wayback
             : null;
         return (capture, (int)replayed.StatusCode);
     }
+
+    private static string? ThisWeek(string? capture) =>
+        capture is not null && Taken(capture) > DateTime.UtcNow - CapturedThisWeek ? capture : null;
 
     private static string Timestamp(Uri location) => location.AbsolutePath.Split('/')[2].Replace("id_", "");
 

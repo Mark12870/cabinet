@@ -129,20 +129,23 @@ internal sealed unsafe partial class EditorInteraction
             Turn(30);
 
             var typed = 0.0;
+            var unanswered = false;
 
-            foreach (var line in typing)
+            foreach (var line in typing.TakeWhile(_ => !unanswered))
             {
                 var at = Words(line[0]);
                 var (x, y) = FromCentre(found, at[0], at[1]);
-                var untyped = Look(window, $"type-{x}-{y}-still");
-                desktop.Run("xdotool", "mousemove", "--window", window, x, y, "click", "1");
 
                 if (line.Length == 1)
                 {
-                    Note(string.Create(CultureInfo.InvariantCulture, $"pressed {x} {y}, answered after {Answered(window, untyped, StillLimit).Seconds:F1}s"));
+                    var (seconds, changed) = Pressed(window, x, y);
+                    unanswered = !changed;
+                    Note(string.Create(CultureInfo.InvariantCulture, $"pressed {x} {y}, {(changed ? "answered" : "unanswered")} after {seconds:F1}s"));
                     continue;
                 }
 
+                var untyped = Look(window, $"type-{x}-{y}-still");
+                desktop.Run("xdotool", "mousemove", "--window", window, x, y, "click", "1");
                 Turn(10);
                 desktop.Run("xdotool", "key", "ctrl+a", "BackSpace");
                 desktop.Feed(line[1], "xdotool", "type", "--file", "-");
@@ -157,23 +160,18 @@ internal sealed unsafe partial class EditorInteraction
                 typed = Math.Max(typed, change);
             }
 
+            if (unanswered)
+            {
+                Console.WriteLine($"EDITOR={window} PRESS=unanswered");
+                return 1;
+            }
+
             foreach (var (x, y) in Pairs(click).Select(at => FromCentre(found, at.X, at.Y)))
             {
                 var (unpressed, steady) = desktop.AwaitSteady(window, shots, "unpressed", () => Turn(10));
                 Note(steady ? $"steady before {x} {y}" : $"still changing before {x} {y}");
-                var begun = Stopwatch.GetTimestamp();
-                var answered = false;
-
-                while (!answered && Stopwatch.GetElapsedTime(begun).TotalSeconds < StillLimit)
-                {
-                    desktop.Run("xdotool", "mousemove", "--window", window, x, y);
-                    Turn(Settle);
-                    desktop.Run("xdotool", "click", "1");
-                    desktop.Run("xdotool", "mousemove", "0", "0");
-                    answered = Answered(window, unpressed, Reclick).Changed;
-                }
-
-                Note(string.Create(CultureInfo.InvariantCulture, $"clicked {x} {y}, answered after {Stopwatch.GetElapsedTime(begun).TotalSeconds:F1}s"));
+                var (seconds, _) = Clicked(window, x, y, unpressed);
+                Note(string.Create(CultureInfo.InvariantCulture, $"clicked {x} {y}, answered after {seconds:F1}s"));
             }
 
             if (still != 0)
@@ -635,6 +633,49 @@ internal sealed unsafe partial class EditorInteraction
             var shot = Capture(Text(window), $"hung-{index}");
             Note($"  0x{window:x} {Marshal.PtrToStringUTF8(name) ?? "None"} {(shot is not null ? "captured" : "not viewable")}");
         }
+    }
+
+    private (double Seconds, bool Changed) Clicked(string window, string x, string y, string? before)
+    {
+        var begun = Stopwatch.GetTimestamp();
+        var changed = false;
+
+        while (!changed && Stopwatch.GetElapsedTime(begun).TotalSeconds < StillLimit)
+        {
+            desktop.Run("xdotool", "mousemove", "--window", window, x, y);
+            Turn(Settle);
+            desktop.Run("xdotool", "click", "1");
+            desktop.Run("xdotool", "mousemove", "0", "0");
+            changed = Answered(window, before, Reclick).Changed;
+        }
+
+        return (Stopwatch.GetElapsedTime(begun).TotalSeconds, changed);
+    }
+
+    private (double Seconds, bool Changed) Pressed(string window, string x, string y)
+    {
+        var begun = Stopwatch.GetTimestamp();
+        var shown = desktop.Visible();
+
+        while (Stopwatch.GetElapsedTime(begun).TotalSeconds < StillLimit)
+        {
+            desktop.Run("xdotool", "mousemove", "--window", window, x, y);
+            Turn(Settle);
+            var under = Pointer().Match(desktop.Run("xdotool", "getmouselocation", "--shell").Output) is { Success: true } over
+                ? over.Groups[1].Value
+                : window;
+            var before = Capture(under, "pressed-window");
+            desktop.Run("xdotool", "click", "1");
+
+            if (Answered(under, before, Reclick).Changed || !desktop.Visible().IsSubsetOf(shown)
+                || before is null || Capture(under, "pressed-window-now") is not { } now
+                || desktop.Difference(before, now) > 0)
+            {
+                return (Stopwatch.GetElapsedTime(begun).TotalSeconds, true);
+            }
+        }
+
+        return (Stopwatch.GetElapsedTime(begun).TotalSeconds, false);
     }
 
     private (double Seconds, bool Changed) Answered(string window, string? before, double limit)
