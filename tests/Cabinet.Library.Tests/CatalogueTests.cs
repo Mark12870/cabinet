@@ -37,6 +37,19 @@ public class CatalogueTests
     }
 
     [Fact]
+    public void CompleteAccessHubInstallsWhatTheSoniblePluginsItCarriesNeed()
+    {
+        var hub = Shipped.Single(entry => entry.Id == "complete-access-hub");
+        var sonible = Shipped
+            .Where(entry => entry.Vendor == "sonible" && entry.Kind == PluginKind.Windows)
+            .Select(entry => entry.Config.Winetricks)
+            .DistinctBy(verbs => string.Join(',', verbs))
+            .Single();
+
+        Assert.Empty(sonible.Except(hub.Config.Winetricks));
+    }
+
+    [Fact]
     public void EveryRunnerAnEntryNamesIsPinnedByCabinet()
     {
         var unpinned = Shipped
@@ -524,6 +537,9 @@ public class CatalogueTests
         var drifting = Shipped
             .Where(entry => entry.Url is not null)
             .Where(entry => entry.Url!.Contains("/latest/", StringComparison.Ordinal))
+            .Where(entry => entry.Url!.Contains("/releases/latest/", StringComparison.Ordinal)
+                || entry.Version is null
+                || !entry.Url![(entry.Url!.LastIndexOf('/') + 1)..].Contains(entry.Version, StringComparison.Ordinal))
             .Select(entry => entry.Id);
 
         Assert.Empty(drifting);

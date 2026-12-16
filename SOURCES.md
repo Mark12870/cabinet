@@ -76,6 +76,7 @@ notices are in `data/library/klevgrand/klevgrand-helper-runtime.txt`; the archiv
 | inmusic-software-center | captured here, from inMusic Software Center 1.40.0's welcome screen in an isolated prefix; its icon is the 256px app icon its package names, `imb-si01.s3.amazonaws.com/SI04/Icon/imc-v3-icon.ico` |
 | mtm-installer-manager | captured here, from Installer Manager 1.0.22 at its first-run licence agreement in an isolated prefix; its icon is the 256px app icon in `Installer Manager.exe` |
 | plugin-boutique-app | captured here, from Plugin Boutique App 1.0.0 in an isolated prefix; its icon is the 256px app icon in `Plugin Boutique.exe` |
+| complete-access-hub | captured here, from Complete Access Hub 2.31.3 in an isolated prefix; its icon is the 256px app icon in `Complete Access Hub.exe` |
 | ujam-app | captured here, from UJAM App 1.2.13 in an isolated prefix; its icon is the UJAM wordmark below, since `UJAM.exe` carries only Electron's default icon |
 | auto-tune-central | captured here, from Auto-Tune Central 2.1.1 in an isolated prefix, its sign-in page with the menu bar cropped off; its icon is the app icon packed in its `resources/app.asar` |
 | powair, auto-align-2, auto-align-post-2, drum-leveler, pi, radical1, surfereq-2 | Sound Radix's product pages, `soundradix.com/products/<product>/`, `_app/immutable/assets/` — `product-v1.CyTGZy4m.webp`, `product-v2.BXmp-aH4.webp`, `product-v2.XV_D5ZqJ.webp`, `product-v1.C1uQelmJ.webp`, `product-v1.DbOUfwUW.webp`, `product-v1.sItLKxJc.webp`, `product-v2.DFJxm3b3.webp`, each the plugin's interface; each icon is a crop of its screenshot |
@@ -134,6 +135,7 @@ notices are in `data/library/klevgrand/klevgrand-helper-runtime.txt`; the archiv
 | roland | the R symbol at the left of `commons.wikimedia.org/wiki/File:Roland_Corporation_logo.svg`, PD-textlogo; the wordmark beside it is nearly 5:1 and unreadable at this size, and Roland's own orange reads on the dark ground |
 | modartt | Modartt's own mark and wordmark, `modartt.com/images/logo/logo-modartt-v32-transparent-black.png`, 300×300, black on transparent, recoloured white |
 | cymatics | Cymatics' official white wordmark, `cymatics.fm/cdn/shop/files/Cymatics_Logotype_transparent_white.png` |
+| slate-digital | the Complete Access "ca" mark of `Complete Access Hub.exe`'s icon, dark grey on transparent, recoloured white for contrast |
 | air-music-tech | AIR's official white vector logo, `airmusictech.com/svg/air-logo-white.svg` |
 | minimal-audio | the official vector signet at `minimal.audio/assets/shared/favicons/favicon-af14aa2427911958c2156eff3170eb519d0528f6972b4585b0edcea6e70c4b18.svg`, recoloured ivory on a black tile for contrast in both themes |
 | plugin-boutique | the signet `pluginboutique.com/vite/assets/signet-mfG32Rpj.svg`, its dark tile made black and its note ivory, as Minimal Audio's, for contrast in both themes |

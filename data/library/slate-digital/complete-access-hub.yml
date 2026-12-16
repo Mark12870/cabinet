@@ -1,0 +1,27 @@
+Name: Complete Access Hub
+Kind: windows
+Category: Manager
+Summary: Slate Digital's plugin installer
+Developer: Slate Digital
+Version: 2.31.3
+Licence: Freeware
+Licensing:
+  The app is free and signs in to a Complete Access account, which includes a
+  free collection of 16 plugins; the rest need the subscription or its trial.
+Formats: VST3, VST2
+Homepage: https://app.completeaccess.audio/installers
+Source: download
+Url: https://d3u5mvp65igwle.cloudfront.net/sd-connect-releases/latest/Complete%20Access%20Hub%20Setup%202.31.3.exe
+Sha256: 5c1b3c75c024614fad8bc26d2a8a3c7d03f8f2de696357a43e16c1d300469c81
+Launch: C:\Program Files\Complete Access Hub\Complete Access Hub.exe
+VersionFile: C:\Program Files\Complete Access Hub\Complete Access Hub.exe
+LaunchArgs:
+  --no-sandbox
+  --disable-gpu
+Scheme: cah
+Script: slate-digital.sh
+Description:
+  Slate Digital's Complete Access subscription: console, tape and
+  channel-strip emulations, the Virtual Mix Rack, FG-X mastering, the VerbSuite
+  Classics reverbs and instruments, together with plugins from brands it
+  carries, such as Kilohearts and SSL.

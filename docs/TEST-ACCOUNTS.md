@@ -13,6 +13,7 @@ session it saved. `secrets.env` and the repository secrets hold these keys:
 | `DROPBOX` | the read-only link to the shared Dropbox folder of installers |
 | `NATIVE_ACCESS` | a saved Native Access session |
 | `PLUGIN_BOUTIQUE` | a saved Plugin Boutique session |
+| `COMPLETE_ACCESS` | a saved Complete Access Hub session |
 | `WAVES` | a saved Waves Central session |
 
 Vendors that limit an account's devices count a computer by what Wine reports for it, so every run
@@ -131,6 +132,11 @@ WebView's Local Storage, as `user` for `bpaccess.pluginboutique.com`, holding a 
 that does not change with use. `PLUGIN_BOUTIQUE` in `secrets.env` and the secrets holds that
 `Local Storage/leveldb` directory as a tar.gz rooted at `leveldb/`, base64-encoded on one line. To
 renew it, sign in by hand in a scenario install, close the app and pack the same directory again.
+
+Complete Access Hub signs in through a browser page behind the same Turnstile, so its scenario restores
+`COMPLETE_ACCESS`: the Hub's `Local Storage/leveldb` under `AppData/Roaming/Complete Access Hub`, packed
+the same way. Its token expires 30 days after sign-in and the Hub never renews it. To renew it, open the
+Hub's sign-in link in a plain browser profile, sign in within the Hub's three minutes, and pack it again.
 
 Auto-Tune Central signs in to an Antares account under the same `EMAIL` and `PASSWORD`, typed into
 its own form through `send-input`, with Remember Me ticked so the next start is signed in. The

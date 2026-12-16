@@ -1,0 +1,8 @@
+Version: 2.31.3
+Revision: 2
+Runner: d2d1-dcomp-11.0-1386-p5
+Ilok: true
+Sync: fsync
+Winetricks: corefonts, mfc42, vcrun2022
+Env:
+  WINEDLLOVERRIDES=wpnapps=d

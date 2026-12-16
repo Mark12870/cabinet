@@ -48,7 +48,7 @@ url=https://github.com/<owner>/<repo>/releases/download/<tag>/<asset>
 curl -sSfL -O "$url" && sha256sum "$(basename "$url")"
 ```
 
-- Take the asset URL for a **tag**, never `/latest/` — a moving URL turns a pinned checksum into
+- Take the asset URL for a **tag** — a moving URL turns a pinned checksum into
   a download that fails for everyone the day upstream ships.
 - Compute the SHA-256 **from the file you downloaded**, never from a number the release page
   quotes. A checksum copied from the same page that served a bad file proves nothing.

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "complete-access-hub",
+      "path": "slate-digital/complete-access-hub.yml",
+      "scenario": "Cabinet.Runtime.Tests.Scenarios.CompleteAccessHubScenario",
+      "allowedDownloadHosts": [
+        "d3u5mvp65igwle.cloudfront.net"
+      ],
+      "source": {
+        "type": "document",
+        "pageUrl": "https://d3u5mvp65igwle.cloudfront.net/sd-connect-releases/latest/latest.yml",
+        "releaseRegex": "path: (?<url>Complete Access Hub Setup (?<version>[0-9]+(?:\\.[0-9]+){2})\\.exe)",
+        "downloadRegex": "^https://d3u5mvp65igwle\\.cloudfront\\.net/sd-connect-releases/latest/Complete%20Access%20Hub%20Setup%20(?<version>[0-9]+(?:\\.[0-9]+){2})\\.exe$"
+      }
+    }
+  ],
+  "blocked": []
+}
