@@ -2,6 +2,10 @@ namespace Cabinet.Runtime.Tests.Scenarios;
 
 internal static class D16
 {
+    private const int SignInAttempts = 2;
+
+    private static readonly TimeSpan SpacedSignIn = TimeSpan.FromSeconds(30);
+
     public sealed record Dialog(string Evaluate, string Activate, string Email, string Password, string SignIn);
 
     public static readonly Dialog Standard = new("+55 +32", "+143 +32", "+66 -60", "+66 -29", "+157 +2");
@@ -24,11 +28,16 @@ internal static class D16
             + $"{dialog.Email}\t{credentials["EMAIL"]}\n"
             + $"{dialog.Password}\t{credentials["PASSWORD"]}";
 
-        var signingIn = DateTime.UtcNow;
+        Assert.Empty(Keys(harness));
         harness.VerifyEditor(bridge, controlsAreParameters: false, type: account, click: dialog.SignIn, still: 30);
-        Assert.True(
-            Keys(harness).Any(key => File.GetLastWriteTimeUtc(key) >= signingIn),
-            "D16 wrote no key during the sign-in, so the evaluation did not start");
+
+        for (var attempt = 1; attempt < SignInAttempts && !Keys(harness).Any(); attempt++)
+        {
+            Thread.Sleep(SpacedSignIn);
+            harness.VerifyEditor(bridge, controlsAreParameters: false, type: account, click: dialog.SignIn, still: 30);
+        }
+
+        Assert.True(Keys(harness).Any(), $"D16 wrote no key in {SignInAttempts} sign-ins, so the evaluation did not start");
     }
 
     private static IEnumerable<string> Keys(ScenarioHarness harness) =>

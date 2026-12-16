@@ -141,7 +141,6 @@ public sealed class PaInstallationManagerScenario(PaInstallationManagerScenario.
             PluginAlliance.RetireStaleMachines(credentials, Environment.MachineName, Path.Combine(Harness.Artefacts, "devices"));
             Harness.VerifyEditor(
                 Harness.Plugin("VST3", Bridges["VST3"]) with { Label = "activation" },
-                controlsAreParameters: false,
                 type: $"450 253\n37 239\n85 270\n215 164\t{credentials["EMAIL"]}\n215 192\t{credentials["PASSWORD"]}",
                 click: Activate);
             Assert.True(
