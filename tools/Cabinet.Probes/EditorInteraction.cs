@@ -600,6 +600,8 @@ internal sealed unsafe partial class EditorInteraction
             }
         }
 
+        desktop.Run("xdotool", "mousemove", Text(x + Swing[^1]), Text(y - Swing[^1]));
+        Turn(3);
         desktop.Run("xdotool", "mouseup", "1");
         Turn(4);
         hit = hit || Moved(index, original);

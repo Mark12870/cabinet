@@ -9,6 +9,8 @@ public sealed class HumanoidScenario(HumanoidScenario.Installed installed)
 
     private const string ContinueTrial = "718 470";
 
+    private const string Transform = "12 579 391";
+
     private static readonly Dictionary<string, string> Bridges = new()
     {
         ["VST3"] = "Humanoid.vst3",
@@ -25,7 +27,7 @@ public sealed class HumanoidScenario(HumanoidScenario.Installed installed)
             $"{Id} declares {format}, which this scenario does not say how to find");
         var bridge = installed.Harness.Plugin(format, Bridges[format]);
 
-        var editor = installed.Harness.VerifyEditor(bridge, click: ContinueTrial);
+        var editor = installed.Harness.VerifyEditor(bridge, click: ContinueTrial, control: Transform);
         Assert.True(
             editor.Wine != "none" && editor.Wine == editor.Told,
             $"Wine places the editor at {editor.Wine} but was told {editor.Told}, so clicks land that far away");
