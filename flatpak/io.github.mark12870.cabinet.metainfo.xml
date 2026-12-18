@@ -46,6 +46,15 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.55.1" date="2026-12-18">
+      <description>
+        <p>Update Complete Access Hub</p>
+        <ul>
+          <li>Install Complete Access Hub 2.31.4 from the updated catalogue</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.55.0" date="2026-12-16">
       <description>
         <p>Add Complete Access Hub</p>
