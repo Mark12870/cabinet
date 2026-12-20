@@ -3,13 +3,13 @@ Kind: native
 Category: Sampler
 Summary: Player for DecentSampler instruments
 Developer: Decent Samples
-Version: 1.48.0
+Version: 1.49.0
 Licence: Freeware
 Formats: VST3, VST2
 Homepage: https://www.decentsamples.com/product/decent-sampler-plugin/
 Source: download
-Url: https://cdn.decentsamples.com/production/builds/ds/1.48.0/Decent_Sampler-1.48.0-Linux-Static-x86_64.tar.gz
-Sha256: 282f4ce4096656c7b177089d6fa27283f43ecfe6737e69e724b23126aa9dbbec
+Url: https://cdn.decentsamples.com/production/builds/ds/1.49.0/Decent_Sampler-1.49.0-Linux-Static-x86_64.tar.gz
+Sha256: e0dcd3bfba8b3dabe38bfa64c3e1cce9ebacfa8365d9e460ae701bff973b20f3
 Description:
   Plays sample instruments in the DecentSampler format (.dspreset and
   .dslibrary), which Pianobook and many other free libraries use. It also
