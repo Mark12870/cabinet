@@ -186,6 +186,14 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         Assert.True(result.ExitCode == 0, result.Said);
     }
 
+    public async Task<string> RunInPrefix(string probe, Display display)
+    {
+        var executable = Path.Combine(Home, $".{probe}.exe");
+        File.Copy(WineProbes.Path(probe), executable, overwrite: true);
+
+        return await RunProgram(display, Windows(executable));
+    }
+
     public async Task SendText(Display display, string title, int x, int y, string text)
     {
         var executable = Path.Combine(Home, ".send-input.exe");
@@ -218,13 +226,14 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         }
     }
 
-    public async Task RunProgram(Display display, string program, params string[] arguments)
+    public async Task<string> RunProgram(Display display, string program, params string[] arguments)
     {
         var result = await Run(
             "flatpak", [.. Sandboxed(), "run", entry.Prefix, program, .. arguments], display, ProbePatience);
         Assert.True(
             result.ExitCode == 0,
             arguments.Aggregate(result.Said, (said, argument) => said.Replace(argument, "<argument>", StringComparison.Ordinal)));
+        return result.Output;
     }
 
     public void Restore(string registry) => Merge(Encoding.UTF8.GetString(Convert.FromBase64String(registry)));

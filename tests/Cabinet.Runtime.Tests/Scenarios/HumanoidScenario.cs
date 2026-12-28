@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+
 namespace Cabinet.Runtime.Tests.Scenarios;
 
 public sealed class HumanoidScenario(HumanoidScenario.Installed installed)
@@ -37,6 +40,18 @@ public sealed class HumanoidScenario(HumanoidScenario.Installed installed)
         Assert.True(audio.MixChanged, $"{installed.Entry.Name}'s {Mix} did not hold fully wet");
         Assert.InRange(audio.Before, 0, 0.00001);
         Assert.InRange(audio.Peak, 0.2, 0.3);
+    }
+
+    [Fact]
+    public async Task CompositionFramesWaitForTheDisplay()
+    {
+        var said = await installed.Harness.RunInPrefix("frame-latency", installed.Display);
+
+        var paced = Regex.Match(said, @"frames_per_second=(\d+) refresh_rate=(\d+)");
+        Assert.True(paced.Success, said);
+        var framesPerSecond = int.Parse(paced.Groups[1].Value, CultureInfo.InvariantCulture);
+        var refreshRate = int.Parse(paced.Groups[2].Value, CultureInfo.InvariantCulture);
+        Assert.InRange(framesPerSecond, refreshRate / 4, refreshRate * 3 / 2);
     }
 
     public sealed class Installed() : BabyAudioEntry(Id);

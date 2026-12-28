@@ -1,6 +1,6 @@
 Version: 1.2.0
-Revision: 7
-Runner: d2d1-dcomp-11.0-1386-p5
+Revision: 8
+Runner: d2d1-dcomp-11.0-1653
 Sync: fsync
 Winetricks: corefonts
 Env:

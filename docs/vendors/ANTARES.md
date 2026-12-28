@@ -12,7 +12,7 @@ can be checked again when a release changes things.
   nothing and exits 0 on the bundled 11.0, 9.21, 11.17 and Soda runners, so the installer sees
   the app running, cannot close it, and quits with code 2 ("Auto-Tune Central cannot be
   closed"). Measured with `/S` in a fresh prefix on the bundled runner.
-- On `d2d1-dcomp-11.0-1386-p5` the stub exits 1, so the installer falls back to `tasklist` and
+- On `d2d1-dcomp-11.0-1653` the stub exits 1, so the installer falls back to `tasklist` and
   installs. Disabling the stub (`WINEDLLOVERRIDES=powershell.exe=d`) also lets it install, and so
   does winetricks' `powershell`, which the entry's prefix has: with it the check runs for real and
   finds nothing running.

@@ -1,6 +1,6 @@
 Version: 2.4.18
-Revision: 7
-Runner: d2d1-dcomp-11.0-1386-p5
+Revision: 8
+Runner: d2d1-dcomp-11.0-1653
 Sync: fsync
 Registry:
   HKCU\Software\Wine\AppDefaults\msedgewebview2.exe\Version=win7

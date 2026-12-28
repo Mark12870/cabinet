@@ -1,5 +1,5 @@
 Version: 1.1.1
-Revision: 2
-Runner: d2d1-dcomp-11.0-1386-p5
+Revision: 3
+Runner: d2d1-dcomp-11.0-1653
 Sync: fsync
 Winetricks: mfc42, vcrun2022
