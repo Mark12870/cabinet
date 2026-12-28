@@ -357,6 +357,8 @@ public class WorkflowTests
         Assert.Contains(scope, line => line.Contains("-- 'data/library/*/prefix-*.yml'", StringComparison.Ordinal));
         Assert.Contains(scenarios, line => line.Contains("include: ${{ fromJSON(needs.scope.outputs.prefix-shards) }}", StringComparison.Ordinal));
         Assert.Contains(scenarios, line => line.Trim() == "suite: scenarios");
+        Assert.Contains(scope, line => line.Contains("Cabinet.Ci.dll\" scenario-machine", StringComparison.Ordinal));
+        Assert.Contains(scenarios, line => line.Trim() == "machine: ${{ matrix.machine }}");
         Assert.Contains(publish, line => line.Contains("needs: [checks, build, runtime, prefix-scenarios, release-gate]", StringComparison.Ordinal));
         Assert.Contains(publish, line => line.Contains("needs.prefix-scenarios.result == 'success' || needs.prefix-scenarios.result == 'skipped'", StringComparison.Ordinal));
     }

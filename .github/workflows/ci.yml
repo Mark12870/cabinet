@@ -61,6 +61,15 @@ jobs:
             echo 'runtime=false' >> "$GITHUB_OUTPUT"
           fi
 
+      - uses: actions/setup-dotnet@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build the CI tools
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: dotnet build tools/Cabinet.Ci --nologo -v q -o "${RUNNER_TEMP}/ci"
+
       - name: Find the scenarios of every vendor whose prefix changed
         id: prefixes
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -71,17 +80,19 @@ jobs:
           if git rev-parse --quiet --verify "${before}^{commit}" >/dev/null; then
             for vendor in $(git diff --name-only -I '^Version: ' "${before}" "${GITHUB_SHA}" -- 'data/library/*/prefix-*.yml' |
                 xargs -r -n1 dirname | sort -u); do
+              machine="$(dotnet "${RUNNER_TEMP}/ci/Cabinet.Ci.dll" scenario-machine "${vendor#data/library/}/prefix.yml")"
               for entry in "${vendor}"/*.yml; do
                 id="$(basename "${entry}" .yml)"
                 [[ "${id}" == prefix-* ]] && continue
                 for file in $(grep -l "const string Id = \"${id}\";" tests/Cabinet.Runtime.Tests/Scenarios/*Scenario.cs); do
-                  scenarios+=("Cabinet.Runtime.Tests.Scenarios.$(basename "${file}" .cs)")
+                  scenarios+=("${machine} Cabinet.Runtime.Tests.Scenarios.$(basename "${file}" .cs)")
                 done
               done
             done
           fi
-          shards="$(printf '%s\n' "${scenarios[@]}" | jq -R 'select(length > 0)' | jq -sc '[range(0; length; 15) as $at | .[$at:$at + 15]]
-            | to_entries | map({shard: .key, classes: (.value | join(" "))})')"
+          shards="$(printf '%s\n' "${scenarios[@]}" | jq -R 'select(length > 0) | split(" ") | {machine: .[0], class: .[1]}' |
+            jq -sc 'group_by(.machine) | map([range(0; length; 15) as $at | .[$at:$at + 15]]) | add // []
+              | to_entries | map({shard: .key, machine: .value[0].machine, classes: (.value | map(.class) | join(" "))})')"
           echo "shards=${shards}" >> "$GITHUB_OUTPUT"
 
   release-gate:
@@ -148,6 +159,7 @@ jobs:
     with:
       suite: scenarios
       scenarios: ${{ matrix.classes }}
+      machine: ${{ matrix.machine }}
       artifact_name: runtime-prefixes-${{ matrix.shard }}
       checkout_ref: ${{ github.sha }}
     secrets:
