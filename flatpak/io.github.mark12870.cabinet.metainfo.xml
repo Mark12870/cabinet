@@ -46,6 +46,15 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.55.6" date="2026-12-30">
+      <description>
+        <p>Stop plugins on Wine 9.21 from keeping CPU cores busy while they wait</p>
+        <ul>
+          <li>Switch the prefixes on Wine 9.21 from fsync to esync, whose short timed waits now sleep instead of spinning, so plugins such as Klevgrand Revolv and Arturia Analog Lab V no longer use several CPU cores each</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.55.5" date="2026-12-28">
       <description>
         <p>Keep several JUCE 8 plugin editors in one plugin host responsive</p>
