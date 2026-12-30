@@ -1,5 +1,5 @@
 Version: 17.0.4
-Revision: 2
+Revision: 3
 Runner: 9.21
-Sync: fsync
+Sync: esync
 Winetricks: powershell, arial, courier, verdana, calibri, consolas

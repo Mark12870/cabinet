@@ -1,8 +1,8 @@
 Version: 3.1.25
-Revision: 1
+Revision: 2
 Runner: 9.21
 Dxvk: true
-Sync: fsync
+Sync: esync
 Env:
   WINEDLLOVERRIDES=netprofm=d
   WINEQT_QPA_PLATFORMTHEME=windows

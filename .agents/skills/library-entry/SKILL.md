@@ -112,8 +112,9 @@ file; add a new `prefix-<version>.yml` when newer software needs other settings.
   backs up the DLLs it replaces, so the switch reverses. It is an **alternative** to the
   `d2d1-dcomp-*` runner, never a pair: DXVK replaces the `d3d11` and `dxgi` that build's
   Direct2D sits on, and together they stop the editor painting at all.
-- **`Sync: fsync`** only on a runner that has fsync, such as the TkG `9.21`; Soda reports `( TkG Plain )` and has
-  none. Leave it out to inherit whatever launched the DAW.
+- **`Sync: esync`** on the TkG `9.21`, never `fsync`: its fsync turns every short timed wait into a busy loop that
+  burns a core per waiting thread. Soda reports `( TkG Plain )` and has neither. Leave it out to inherit whatever
+  launched the DAW.
 - **`Env: KEY=VALUE`** for a variable the plugin needs in its Wine environment; indent one a
   line under a bare `Env:` for several. Cabinet sets it on the prefix before the installer runs,
   so it reaches the install too. Prefer it to a script writing

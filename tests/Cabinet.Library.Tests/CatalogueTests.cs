@@ -60,6 +60,16 @@ public class CatalogueTests
     }
 
     [Fact]
+    public void NoPrefixConfigUsesTheBusyWaitingFsyncOfRunner921()
+    {
+        var spinning = Shipped
+            .Where(entry => entry.Configs.Any(config => config.Runner == "9.21" && config.Sync == SyncMode.Fsync))
+            .Select(entry => entry.Id);
+
+        Assert.Empty(spinning);
+    }
+
+    [Fact]
     public void EveryScriptAnEntryNamesIsShippedBesideIt()
     {
         var layout = Catalogue.Layout();
