@@ -46,6 +46,16 @@
   <content_rating type="oars-1.1" />
   
   <releases>
+    <release version="0.55.7" date="2026-12-31">
+      <description>
+        <p>Keep REAPER responding while you edit notes in Melodyne</p>
+        <ul>
+          <li>Dragging a note in Melodyne no longer freezes REAPER until the mouse is released, which could leave REAPER stuck behind a "not responding" dialog</li>
+          <li>Let a DAW's state, size and focus requests reach a plugin while the plugin shows a menu or dialog, as proposed upstream in yabridge</li>
+        </ul>
+      </description>
+    </release>
+
     <release version="0.55.6" date="2026-12-30">
       <description>
         <p>Stop plugins on Wine 9.21 from keeping CPU cores busy while they wait</p>
