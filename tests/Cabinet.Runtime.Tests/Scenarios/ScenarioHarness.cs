@@ -687,7 +687,7 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         return info;
     }
 
-    private static async Task<ScenarioProcessResult> Finished(
+    private async Task<ScenarioProcessResult> Finished(
         Process process, string file, TimeSpan patience, Action<string>? onLine)
     {
         var output = Read(process.StandardOutput, onLine);
@@ -699,13 +699,37 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         }
         catch (OperationCanceledException)
         {
+            var stillRunning = StillRunning();
             process.Kill(entireProcessTree: true);
             await process.WaitForExitAsync();
             throw new TimeoutException(
-                $"{file} did not finish within {patience}\n{await Leftover(process.ExitCode, output, error)}");
+                $"{file} did not finish within {patience}; the scenario's processes still running:\n{stillRunning}\n"
+                + await Leftover(process.ExitCode, output, error));
         }
 
         return new ScenarioProcessResult(process.ExitCode, await output, await error);
+    }
+
+    private string StillRunning()
+    {
+        var running = Directory.GetDirectories("/proc")
+            .Select(entry => (Pid: Path.GetFileName(entry), Environ: ProcFile(entry, "environ"), Cmdline: ProcFile(entry, "cmdline")))
+            .Where(process => (process.Environ + process.Cmdline).Contains(Home, StringComparison.Ordinal))
+            .Select(process => $"{process.Pid} {process.Cmdline.Replace('\0', ' ').Trim()}")
+            .ToList();
+        return running.Count == 0 ? "none" : string.Join('\n', running);
+    }
+
+    private static string ProcFile(string entry, string name)
+    {
+        try
+        {
+            return File.ReadAllText(Path.Combine(entry, name));
+        }
+        catch (Exception unreadable) when (unreadable is IOException or UnauthorizedAccessException)
+        {
+            return "";
+        }
     }
 
     private static async Task<string> Leftover(int exitCode, Task<string> output, Task<string> error)
