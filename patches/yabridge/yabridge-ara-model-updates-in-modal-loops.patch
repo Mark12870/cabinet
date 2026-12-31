@@ -1,0 +1,53 @@
+diff --git a/src/wine-host/bridges/vst3.cpp b/src/wine-host/bridges/vst3.cpp
+index 3973bc5..9938465 100644
+--- a/src/wine-host/bridges/vst3.cpp
++++ b/src/wine-host/bridges/vst3.cpp
+@@ -168,7 +168,8 @@ void Vst3Bridge::run() {
+     // the result. If we're already on the GUI thread (e.g. called from within
+     // an attached() or similar callback), execute directly to avoid deadlock.
+     const auto dc_call = [&]<typename F>(AraDocumentControllerInstance* dc,
+-                                         F&& fn) {
++                                         F&& fn,
++                                         bool allow_in_modal_loop = false) {
+         using R = std::invoke_result_t<
+             F,
+             ARA::ARADocumentControllerInterface*,
+@@ -178,10 +179,12 @@ void Vst3Bridge::run() {
+                       dc->dc_instance->documentControllerRef);
+         }
+         return main_context_
+-            .run_in_context([dc, fn = std::forward<F>(fn)]() mutable -> R {
+-                return fn(dc->dc_instance->documentControllerInterface,
+-                          dc->dc_instance->documentControllerRef);
+-            })
++            .run_in_context(
++                [dc, fn = std::forward<F>(fn)]() mutable -> R {
++                    return fn(dc->dc_instance->documentControllerInterface,
++                              dc->dc_instance->documentControllerRef);
++                },
++                allow_in_modal_loop)
+             .get();
+     };
+ #endif
+@@ -1999,10 +2002,18 @@ void Vst3Bridge::run() {
+         [&](const YaAra::NotifyModelUpdates& r)
+             -> YaAra::NotifyModelUpdates::Response {
+             auto* dc = resolve_dc(r.ara_dc_id);
++            // REAPER calls this several times a second from its main
++            // thread. On Windows that call runs inside the plugin's own
++            // message loop, like Melodyne's while a note is being dragged, so
++            // it has to run there here too or REAPER waits for the drag to
++            // end.
+             if (dc && dc->dc_instance)
+-                dc_call(dc, [](auto* iface, auto dcr) {
+-                    iface->notifyModelUpdates(dcr);
+-                });
++                dc_call(
++                    dc,
++                    [](auto* iface, auto dcr) {
++                        iface->notifyModelUpdates(dcr);
++                    },
++                    true);
+             return Ack{};
+         },
+         [&](const YaAra::UpdateDocumentProperties& r)

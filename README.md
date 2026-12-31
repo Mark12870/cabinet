@@ -56,6 +56,8 @@ or, in the window, *Doctor → Enrol a DAW*. It changes nothing: it **prints** a
 - **short-socket-names** (long plugin names) — a plugin with a long name loads instead of freezing the DAW.
 - **ara-unique-buffers** (ARA) — two projects or plugins using ARA at once no longer share one audio buffer.
 - **ara-full-reads** (ARA analysis) — ARA plugins such as Auto-Align Post 2 analyse each clip to its end.
+- **modal-loop-host-calls** (plugin menus and dialogs) — yabridge#538: state, size and focus calls reach a busy plugin.
+- **ara-model-updates-in-modal-loops** (Melodyne) — dragging a note no longer freezes REAPER until release.
 
 ## Permissions
 

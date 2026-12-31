@@ -1,0 +1,523 @@
+diff --git a/src/common/serialization/vst2.h b/src/common/serialization/vst2.h
+index ca02b1e8f..58ee427a1 100644
+--- a/src/common/serialization/vst2.h
++++ b/src/common/serialization/vst2.h
+@@ -64,6 +64,15 @@ constexpr size_t max_midi_events = max_buffer_size;
+  */
+ constexpr size_t binary_buffer_size = 50 << 20;
+ 
++constexpr bool is_reaper_instance_name(int opcode,
++                                       int index,
++                                       native_intptr_t value) {
++    return opcode == effVendorSpecific && index == effGetEffectName &&
++           value == 0x50;
++}
++
++constexpr intptr_t reaper_instance_name_supported = 0xf00d;
++
+ /**
+  * Update an `AEffect` object, copying values from `updated_plugin` to `plugin`.
+  * This will copy all flags and regular values, leaving all pointers in `plugin`
+diff --git a/src/plugin/bridges/vst2.cpp b/src/plugin/bridges/vst2.cpp
+index dc2e86fc4..3b156296a 100644
+--- a/src/plugin/bridges/vst2.cpp
++++ b/src/plugin/bridges/vst2.cpp
+@@ -213,16 +213,21 @@ class DispatchDataConverter : public DefaultDataConverter {
+     DispatchDataConverter(std::optional<AudioShmBuffer>& process_buffers,
+                           std::vector<uint8_t>& chunk_data,
+                           AEffect& plugin,
+-                          VstRect& editor_rectangle) noexcept
++                          VstRect& editor_rectangle,
++                          std::string* instance_name) noexcept
+         : process_buffers_(process_buffers),
+           chunk_(chunk_data),
+           plugin_(plugin),
+-          rect_(editor_rectangle) {}
++          rect_(editor_rectangle),
++          instance_name_(instance_name) {}
+ 
+     Vst2Event::Payload read_data(const int opcode,
+                                  const int index,
+                                  const intptr_t value,
+                                  const void* data) const override {
++        if (instance_name_) {
++            return WantsString{};
++        }
+         // There are some events that need specific structs that we can't simply
+         // serialize as a string because they might contain null bytes
+         switch (opcode) {
+@@ -376,6 +381,20 @@ class DispatchDataConverter : public DefaultDataConverter {
+     void write_data(const int opcode,
+                     void* data,
+                     const Vst2EventResult& response) const override {
++        if (instance_name_) {
++            if (response.return_value == reaper_instance_name_supported) {
++                auto** out = static_cast<const char**>(data);
++                if (const auto* name =
++                        std::get_if<ChunkData>(&response.payload)) {
++                    instance_name_->assign(name->buffer.begin(),
++                                           name->buffer.end());
++                    *out = instance_name_->c_str();
++                } else {
++                    *out = nullptr;
++                }
++            }
++            return;
++        }
+         switch (opcode) {
+             case effOpen: {
+                 // Update our `AEffect` object one last time for improperly
+@@ -504,6 +523,7 @@ class DispatchDataConverter : public DefaultDataConverter {
+     std::vector<uint8_t>& chunk_;
+     AEffect& plugin_;
+     VstRect& rect_;
++    std::string* instance_name_;
+ };
+ 
+ intptr_t Vst2PluginBridge::dispatch(AEffect* /*plugin*/,
+@@ -529,8 +549,17 @@ intptr_t Vst2PluginBridge::dispatch(AEffect* /*plugin*/,
+         return 0;
+     }
+ 
++    std::string* instance_name = nullptr;
++    if (is_reaper_instance_name(opcode, index, value)) {
++        if (!data) {
++            return 0;
++        }
++        std::lock_guard lock(instance_names_mutex_);
++        instance_name = &instance_names_[std::this_thread::get_id()];
++    }
++
+     DispatchDataConverter converter(process_buffers_, chunk_data_, plugin_,
+-                                    editor_rectangle_);
++                                    editor_rectangle_, instance_name);
+ 
+     switch (opcode) {
+         case effClose: {
+diff --git a/src/plugin/bridges/vst2.h b/src/plugin/bridges/vst2.h
+index 7a130d4c0..055b387e8 100644
+--- a/src/plugin/bridges/vst2.h
++++ b/src/plugin/bridges/vst2.h
+@@ -19,6 +19,9 @@
+ #include <vestige/aeffectx.h>
+ 
+ #include <asio/io_context.hpp>
++#include <map>
++#include <mutex>
++#include <string>
+ #include <thread>
+ 
+ #include "../../common/communication/vst2.h"
+@@ -187,6 +190,10 @@ class Vst2PluginBridge : PluginBridge<Vst2Sockets<std::jthread>> {
+      * `effGetChunk` event.
+      */
+     std::vector<uint8_t> chunk_data_;
++
++    std::mutex instance_names_mutex_;
++    std::map<std::thread::id, std::string> instance_names_;
++
+     /**
+      * The VST host will expect to be returned a pointer to a struct that stores
+      * the dimensions of the editor window.
+diff --git a/src/wine-host/bridges/vst2.cpp b/src/wine-host/bridges/vst2.cpp
+index 5bcbb5e0c..8153edb87 100644
+--- a/src/wine-host/bridges/vst2.cpp
++++ b/src/wine-host/bridges/vst2.cpp
+@@ -16,6 +16,7 @@
+ 
+ #include "vst2.h"
+ 
++#include <cstring>
+ #include <iostream>
+ #include <set>
+ 
+@@ -395,6 +396,32 @@ void Vst2Bridge::run() {
+     sockets_.host_plugin_dispatch_.receive_events(
+         std::nullopt,
+         [&](Vst2Event& event, bool /*on_main_thread*/) -> Vst2EventResult {
++            if (is_reaper_instance_name(event.opcode, event.index,
++                                        event.value) &&
++                std::holds_alternative<WantsString>(event.payload)) {
++                const auto get_name = [&] {
++                    const char* name = nullptr;
++                    Vst2EventResult reply{
++                        .return_value =
++                            dispatch_wrapper(plugin_, event.opcode, event.index,
++                                             event.value, &name, event.option),
++                        .payload = nullptr,
++                        .value_payload = std::nullopt};
++                    if (reply.return_value == reaper_instance_name_supported &&
++                        name) {
++                        const size_t size =
++                            strnlen(name, binary_buffer_size + 1);
++                        if (size <= binary_buffer_size) {
++                            reply.payload = ChunkData{{name, name + size}};
++                        } else {
++                            reply.return_value = 0;
++                        }
++                    }
++                    return reply;
++                };
++                return main_context_.run_in_context(get_name, true).get();
++            }
++
+             if (event.opcode == effProcessEvents) {
+                 // For 99% of the plugins we can just call
+                 // `effProcessReplacing()` and be done with it, but a select few
+@@ -448,29 +475,39 @@ void Vst2Bridge::run() {
+                         // implements the corresponding Windows API
+                         const bool is_realtime_request =
+                             unsafe_requests_realtime.contains(opcode);
++                        const bool allow_in_modal_loop =
++                            opcode == effGetChunk || opcode == effEditGetRect ||
++                            (opcode == effVendorSpecific &&
++                             (index == CCONST('s', 't', 'C', 'A') ||
++                              index == CCONST('s', 't', 'C', 'a')) &&
++                             value == CCONST('F', 'U', 'I', 'D'));
+ 
+                         return main_context_
+-                            .run_in_context([&]() -> intptr_t {
+-                                if (is_realtime_request) {
+-                                    set_realtime_priority(true);
+-                                }
+-
+-                                const intptr_t result = dispatch_wrapper(
+-                                    plugin, opcode, index, value, data, option);
+-
+-                                if (is_realtime_request) {
+-                                    set_realtime_priority(false);
+-                                }
+-
+-                                // The Win32 message loop will not be run up to
+-                                // this point to prevent plugins with partially
+-                                // initialized states from misbehaving
+-                                if (opcode == effOpen) {
+-                                    is_initialized_ = true;
+-                                }
+-
+-                                return result;
+-                            })
++                            .run_in_context(
++                                [&]() -> intptr_t {
++                                    if (is_realtime_request) {
++                                        set_realtime_priority(true);
++                                    }
++
++                                    const intptr_t result =
++                                        dispatch_wrapper(plugin, opcode, index,
++                                                         value, data, option);
++
++                                    if (is_realtime_request) {
++                                        set_realtime_priority(false);
++                                    }
++
++                                    // The Win32 message loop will not be run up
++                                    // to this point to prevent plugins with
++                                    // partially initialized states from
++                                    // misbehaving
++                                    if (opcode == effOpen) {
++                                        is_initialized_ = true;
++                                    }
++
++                                    return result;
++                                },
++                                allow_in_modal_loop)
+                             .get();
+                     } else if (safe_mutually_recursive_requests.contains(
+                                    opcode)) {
+diff --git a/src/wine-host/bridges/vst3.cpp b/src/wine-host/bridges/vst3.cpp
+index 0578c25f1..880d6db37 100644
+--- a/src/wine-host/bridges/vst3.cpp
++++ b/src/wine-host/bridges/vst3.cpp
+@@ -252,8 +252,8 @@ void Vst3Bridge::run() {
+                 //       state unless this function is run from the GUI thread
+                 // NOTE: This also requires mutual recursion because REAPER will
+                 //       call `getState()` while opening a popup menu
+-                const tresult result =
+-                    do_mutual_recursion_on_gui_thread([&]() -> tresult {
++                const tresult result = do_mutual_recursion_on_gui_thread(
++                    [&]() -> tresult {
+                         const auto& [instance, _] =
+                             get_instance(request.instance_id);
+ 
+@@ -267,7 +267,8 @@ void Vst3Bridge::run() {
+                             return instance.interfaces.edit_controller
+                                 ->getState(&request.state);
+                         }
+-                    });
++                    },
++                    true);
+ 
+                 return Vst3PluginProxy::GetStateResponse{
+                     .result = result, .state = std::move(request.state)};
+@@ -995,8 +996,8 @@ void Vst3Bridge::run() {
+                 // audio processing gets initialized at the same time as this
+                 // function, not sure why.
+                 Steinberg::ViewRect size{};
+-                const tresult result =
+-                    do_mutual_recursion_on_gui_thread([&]() -> tresult {
++                const tresult result = do_mutual_recursion_on_gui_thread(
++                    [&]() -> tresult {
+                         const auto& [instance, _] =
+                             get_instance(request.owner_instance_id);
+                         std::lock_guard lock(instance.get_size_mutex);
+@@ -1017,7 +1018,8 @@ void Vst3Bridge::run() {
+                             size = instance.last_set_size;
+                         }
+                         return result;
+-                    });
++                    },
++                    true);
+ 
+                 return YaPlugView::GetSizeResponse{.result = result,
+                                                    .size = std::move(size)};
+@@ -1032,39 +1034,44 @@ void Vst3Bridge::run() {
+                 //       code on the same thread that's currently waiting for a
+                 //       response to the message it sent. See the docstring of
+                 //       this function for more information on how this works.
+-                return do_mutual_recursion_on_gui_thread([&]() -> tresult {
+-                    const auto& [instance, _] =
+-                        get_instance(request.owner_instance_id);
+-
+-                    const tresult result =
+-                        instance.plug_view_instance->plug_view->onSize(
+-                            &request.new_size);
+-
+-                    // Also resize our wrapper window if the plugin agreed to
+-                    // the new size
+-                    // NOTE: MeldaProduction plugins return `kResultFalse` even
+-                    //       if they accept the resize, so we shouldn't check
+-                    //       the result here
+-                    if (instance.editor) {
+-                        instance.editor->resize(request.new_size.getWidth(),
+-                                                request.new_size.getHeight());
+-                    }
++                return do_mutual_recursion_on_gui_thread(
++                    [&]() -> tresult {
++                        const auto& [instance, _] =
++                            get_instance(request.owner_instance_id);
++
++                        const tresult result =
++                            instance.plug_view_instance->plug_view->onSize(
++                                &request.new_size);
++
++                        // Also resize our wrapper window if the plugin agreed to
++                        // the new size
++                        // NOTE: MeldaProduction plugins return `kResultFalse` even
++                        //       if they accept the resize, so we shouldn't check
++                        //       the result here
++                        if (instance.editor) {
++                            instance.editor->resize(
++                                request.new_size.getWidth(),
++                                request.new_size.getHeight());
++                        }
+ 
+-                    instance.last_set_size = request.new_size;
++                        instance.last_set_size = request.new_size;
+ 
+-                    return result;
+-                });
++                        return result;
++                    },
++                    true);
+             },
+             [&](const YaPlugView::OnFocus& request)
+                 -> YaPlugView::OnFocus::Response {
+                 return main_context_
+-                    .run_in_context([&]() -> tresult {
+-                        const auto& [instance, _] =
+-                            get_instance(request.owner_instance_id);
++                    .run_in_context(
++                        [&]() -> tresult {
++                            const auto& [instance, _] =
++                                get_instance(request.owner_instance_id);
+ 
+-                        return instance.plug_view_instance->plug_view->onFocus(
+-                            request.state);
+-                    })
++                            return instance.plug_view_instance->plug_view
++                                ->onFocus(request.state);
++                        },
++                        true)
+                     .get();
+             },
+             [&](YaPlugView::SetFrame& request)
+@@ -1101,23 +1108,27 @@ void Vst3Bridge::run() {
+                 -> YaPlugView::CanResize::Response {
+                 // To prevent weird behaviour we'll perform all size related
+                 // functions from the GUI thread, including this one
+-                return do_mutual_recursion_on_gui_thread([&]() -> tresult {
+-                    const auto& [instance, _] =
+-                        get_instance(request.owner_instance_id);
++                return do_mutual_recursion_on_gui_thread(
++                    [&]() -> tresult {
++                        const auto& [instance, _] =
++                            get_instance(request.owner_instance_id);
+ 
+-                    return instance.plug_view_instance->plug_view->canResize();
+-                });
++                        return instance.plug_view_instance->plug_view
++                            ->canResize();
++                    },
++                    true);
+             },
+             [&](YaPlugView::CheckSizeConstraint& request)
+                 -> YaPlugView::CheckSizeConstraint::Response {
+-                const tresult result =
+-                    do_mutual_recursion_on_gui_thread([&]() -> tresult {
++                const tresult result = do_mutual_recursion_on_gui_thread(
++                    [&]() -> tresult {
+                         const auto& [instance, _] =
+                             get_instance(request.owner_instance_id);
+ 
+                         return instance.plug_view_instance->plug_view
+                             ->checkSizeConstraint(&request.rect);
+-                    });
++                    },
++                    true);
+ 
+                 return YaPlugView::CheckSizeConstraintResponse{
+                     .result = result, .updated_rect = std::move(request.rect)};
+diff --git a/src/wine-host/bridges/vst3.h b/src/wine-host/bridges/vst3.h
+index fed0fc227..984075eb2 100644
+--- a/src/wine-host/bridges/vst3.h
++++ b/src/wine-host/bridges/vst3.h
+@@ -412,7 +412,9 @@ class Vst3Bridge : public HostBridge {
+      * @see Vst3Bridge::send_mutually_recursive_message
+      */
+     template <std::invocable F>
+-    std::invoke_result_t<F> do_mutual_recursion_on_gui_thread(F&& fn) {
++    std::invoke_result_t<F> do_mutual_recursion_on_gui_thread(
++        F&& fn,
++        bool allow_in_modal_loop = false) {
+         // If the above function is currently being called from some thread,
+         // then we'll call `fn` from that same thread. Otherwise we'll just
+         // submit it to the main IO context.
+@@ -420,7 +422,9 @@ class Vst3Bridge : public HostBridge {
+                 mutual_recursion_.maybe_handle(std::forward<F>(fn))) {
+             return *result;
+         } else {
+-            return main_context_.run_in_context(std::forward<F>(fn)).get();
++            return main_context_
++                .run_in_context(std::forward<F>(fn), allow_in_modal_loop)
++                .get();
+         }
+     }
+ 
+diff --git a/src/wine-host/utils.cpp b/src/wine-host/utils.cpp
+index 773bb7503..a1c176646 100644
+--- a/src/wine-host/utils.cpp
++++ b/src/wine-host/utils.cpp
+@@ -78,11 +78,66 @@ Win32Timer& Win32Timer::operator=(Win32Timer&& o) noexcept {
+     return *this;
+ }
+ 
++static LRESULT CALLBACK main_context_window_proc(HWND window,
++                                                 UINT message,
++                                                 WPARAM wParam,
++                                                 LPARAM lParam) {
++    if (message == WM_APP) {
++        std::unique_ptr<fu2::unique_function<void()>> task(
++            reinterpret_cast<fu2::unique_function<void()>*>(lParam));
++        (*task)();
++        return 0;
++    }
++    return DefWindowProc(window, message, wParam, lParam);
++}
++
+ MainContext::MainContext()
+     : context_(),
+       events_timer_(context_),
+       watchdog_context_(),
+-      watchdog_timer_(watchdog_context_) {}
++      watchdog_timer_(watchdog_context_) {
++    static const ATOM window_class = [] {
++        WNDCLASS cls{};
++        cls.lpfnWndProc = main_context_window_proc;
++        cls.hInstance = GetModuleHandle(nullptr);
++        cls.lpszClassName = "yabridge main context";
++        return RegisterClass(&cls);
++    }();
++    if (!window_class ||
++        !(task_window_ = CreateWindowEx(0, MAKEINTATOM(window_class), "", 0, 0,
++                                        0, 0, 0, HWND_MESSAGE, nullptr,
++                                        GetModuleHandle(nullptr), nullptr))) {
++        throw std::runtime_error("Could not create the GUI task window");
++    }
++}
++
++MainContext::~MainContext() {
++    MSG message;
++    while (PeekMessage(&message, task_window_, WM_APP, WM_APP, PM_REMOVE)) {
++        delete reinterpret_cast<fu2::unique_function<void()>*>(message.lParam);
++    }
++    DestroyWindow(task_window_);
++}
++
++void MainContext::post_gui_task(fu2::unique_function<void()> task) {
++    auto pending =
++        std::make_unique<fu2::unique_function<void()>>(std::move(task));
++    if (!PostMessage(task_window_, WM_APP, 0,
++                     reinterpret_cast<LPARAM>(pending.get()))) {
++        throw std::runtime_error("Could not post a GUI task");
++    }
++    pending.release();
++    try {
++        asio::post(context_, [this]() {
++            MSG message;
++            while (PeekMessage(&message, task_window_, WM_APP, WM_APP,
++                               PM_REMOVE)) {
++                DispatchMessage(&message);
++            }
++        });
++    } catch (const std::bad_alloc&) {
++    }
++}
+ 
+ void MainContext::run() {
+     // We need to know which thread is the GUI thread because mutual recursion
+diff --git a/src/wine-host/utils.h b/src/wine-host/utils.h
+index 75ace84b6..01e70b3dc 100644
+--- a/src/wine-host/utils.h
++++ b/src/wine-host/utils.h
+@@ -161,6 +161,7 @@ class Win32Timer {
+ class MainContext {
+    public:
+     MainContext();
++    ~MainContext();
+ 
+     /**
+      * Run the IO context. This rest of this class assumes that this is only
+@@ -243,12 +244,20 @@ class MainContext {
+      * that may involve the Win32 message loop are all run from the same thread.
+      */
+     template <std::invocable F>
+-    std::future<std::invoke_result_t<F>> run_in_context(F&& fn) {
++    std::future<std::invoke_result_t<F>> run_in_context(
++        F&& fn,
++        bool allow_in_modal_loop = false) {
+         using Result = std::invoke_result_t<F>;
+ 
+         std::packaged_task<Result()> call_fn(std::forward<F>(fn));
+         std::future<Result> result = call_fn.get_future();
+-        asio::dispatch(context_, std::move(call_fn));
++        if (!allow_in_modal_loop) {
++            asio::dispatch(context_, std::move(call_fn));
++        } else if (context_.get_executor().running_in_this_thread()) {
++            call_fn();
++        } else {
++            post_gui_task(std::move(call_fn));
++        }
+ 
+         return result;
+     }
+@@ -308,6 +317,9 @@ class MainContext {
+     asio::io_context context_;
+ 
+    private:
++    void post_gui_task(fu2::unique_function<void()> task);
++    HWND task_window_;
++
+     /**
+      * Start a timer to periodically check whether the host processes belong to
+      * all active plugin bridges are still alive. We will shut down the plugin

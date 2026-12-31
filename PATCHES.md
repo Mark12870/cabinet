@@ -196,6 +196,36 @@ Requests that fit the buffer still take one message, and no message format chang
 the same Flatpak REAPER run read all twelve sources to their end, drew continuous overviews and
 aligned all six lav clips.
 
+## yabridge-modal-loop-host-calls.patch
+
+[Upstream pull request: yabridge#538](https://github.com/robbert-vdh/yabridge/pull/538)
+
+**Failure.** The Wine host runs host calls that need the GUI thread from its IO context. While a
+plugin runs its own message loop on that thread, a menu, dialog or mouse drag, those calls wait
+until it returns, and the DAW's thread waits with them. The pull request reports REAPER waiting
+on `getState` while a plugin's menu is open.
+
+**Patch.** The upstream pull request, unchanged: state, focus and sizing calls are posted to a
+message-only window, which any message loop on the GUI thread dispatches.
+
+**When it can go.** When the pinned yabridge contains #538.
+
+## yabridge-ara-model-updates-in-modal-loops.patch
+
+[Builds on: yabridge#538](https://github.com/robbert-vdh/yabridge/pull/538)
+
+**Failure.** REAPER calls ARA's `notifyModelUpdates` several times a second from its main
+thread. Melodyne runs its own message loop while a note is dragged, so each drag froze REAPER
+for its full length, and GNOME offered to force-quit it. In Flatpak REAPER on the 9.21, 11.0
+and 11.17 runners a 15.6 s drag stalled its main thread for 15.6 s. #538 leaves ARA calls on
+the outer loop.
+
+**Patch.** `notifyModelUpdates` takes #538's modal-loop path, as REAPER's own timer call would
+run inside the plugin's loop on Windows. Other ARA calls are unchanged.
+
+**When it can go.** When the pinned yabridge lets ARA model updates through a plugin's modal
+loop.
+
 # The yabridge Cabinet builds
 
 The manifest pins one yabridge commit, and `ManifestTests` requires that commit to be named

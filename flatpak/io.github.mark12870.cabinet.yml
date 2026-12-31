@@ -204,6 +204,10 @@ modules:
         path: ../patches/yabridge/yabridge-ara-unique-buffers.patch
       - type: patch
         path: ../patches/yabridge/yabridge-ara-full-reads.patch
+      - type: patch
+        path: ../patches/yabridge/yabridge-modal-loop-host-calls.patch
+      - type: patch
+        path: ../patches/yabridge/yabridge-ara-model-updates-in-modal-loops.patch
       - type: archive
         url: https://github.com/robbert-vdh/yabridge/releases/download/5.1.1/yabridge-5.1.1.tar.gz
         sha256: d11f0307412b5566b09a75ed4aa191266db56d22f4de4d20e4fbde6296cd1a47

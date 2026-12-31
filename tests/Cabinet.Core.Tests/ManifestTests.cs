@@ -378,6 +378,39 @@ public class ManifestTests
     }
 
     [Fact]
+    public void HostCallsRunInsideAPluginsModalLoop()
+    {
+        const string patch = "patches/yabridge/yabridge-modal-loop-host-calls.patch";
+        var reads = Array.FindIndex(
+            Lines,
+            line => line.Trim() == "path: ../patches/yabridge/yabridge-ara-full-reads.patch");
+        var applied = Array.FindIndex(Lines, line => line.Trim() == "path: ../" + patch);
+        var posting = File.ReadAllText(Repo.Path(patch));
+
+        Assert.True(reads >= 0);
+        Assert.Equal(reads + 2, applied);
+        Assert.Contains("+        bool allow_in_modal_loop = false) {", posting, StringComparison.Ordinal);
+        Assert.Contains("+            post_gui_task(std::move(call_fn));", posting, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AraModelUpdatesRunInsideAPluginsModalLoop()
+    {
+        const string patch = "patches/yabridge/yabridge-ara-model-updates-in-modal-loops.patch";
+        var modal = Array.FindIndex(
+            Lines,
+            line => line.Trim() == "path: ../patches/yabridge/yabridge-modal-loop-host-calls.patch");
+        var applied = Array.FindIndex(Lines, line => line.Trim() == "path: ../" + patch);
+        var updates = File.ReadAllText(Repo.Path(patch));
+
+        Assert.True(modal >= 0);
+        Assert.Equal(modal + 2, applied);
+        Assert.Contains("+                allow_in_modal_loop)", updates, StringComparison.Ordinal);
+        Assert.Contains("+                        iface->notifyModelUpdates(dcr);", updates, StringComparison.Ordinal);
+        Assert.Contains("+                    true);", updates, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TheSocketsLandWhereTheSandboxCanReachThem()
     {
         Assert.Contains("--filesystem=xdg-run/yabridge:create", FinishArgs);

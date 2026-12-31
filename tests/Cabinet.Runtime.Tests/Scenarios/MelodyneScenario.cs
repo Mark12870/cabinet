@@ -9,6 +9,8 @@ public sealed class MelodyneScenario(MelodyneScenario.Installed installed)
 
     private const string InspectorToggle = "22 41";
 
+    private static readonly TakeDrag HeldNote = new(MelodynePlayerThenClose, "560 334", "570 310", TimeSpan.FromSeconds(8));
+
     private const string Effect = "VST3: Melodyne (Celemony)";
 
     private static readonly Dictionary<string, string> Bridges = new()
@@ -54,6 +56,20 @@ public sealed class MelodyneScenario(MelodyneScenario.Installed installed)
         Assert.InRange(take.NoiseReduction, -1, 1);
         Assert.InRange(take.VoiceChange, -1, 1);
         Assert.InRange(take.Difference, -180, -60);
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public async Task KeepsReaperRespondingWhileANoteIsHeld(string format)
+    {
+        Assert.True(
+            Bridges.ContainsKey(format),
+            $"{Id} declares {format}, which this scenario does not say how to find");
+        var bridge = installed.Harness.Plugin(format, Bridges[format]);
+
+        var stall = await installed.Harness.LongestStallWhileDragging(bridge, Effect, installed.Display, HeldNote);
+
+        Assert.InRange(stall.TotalSeconds, 0, 2);
     }
 
     public sealed class Installed() : InstalledEntry(Id);

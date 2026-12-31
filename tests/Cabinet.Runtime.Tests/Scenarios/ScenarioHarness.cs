@@ -20,6 +20,9 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
     private static readonly TimeSpan TakeAnalysis = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan TakeScan = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan TakePatience = TimeSpan.FromMinutes(6);
+    private static readonly TimeSpan DragHover = TimeSpan.FromSeconds(1.5);
+    private static readonly TimeSpan DragSettle = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan DragStep = TimeSpan.FromSeconds(0.3);
     private const string Reaper = "fm.reaper.Reaper";
     private const string FlatpakSessionHelper = "/usr/share/dbus-1/services/org.freedesktop.Flatpak.service";
     private static readonly Dictionary<string, (string Extension, string Carla)> Formats = new()
@@ -293,11 +296,29 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
 
     public async Task<TakeMeasurement> RenderAsTake(Bridge bridge, string effect, Display display)
     {
-        var output = Path.Combine(Artefacts, "take", bridge.Label);
-        var profile = Path.Combine(Profiles, bridge.Label);
+        var (input, said) = await PlayTake(bridge, effect, display, null);
+        var rendered = Regex.Match(said, "^rendered (.+)$", RegexOptions.Multiline);
+        return Take.Compare(input, rendered.Groups[1].Value);
+    }
+
+    public async Task<TimeSpan> LongestStallWhileDragging(Bridge bridge, string effect, Display display, TakeDrag drag)
+    {
+        var (_, said) = await PlayTake(bridge, effect, display, drag);
+        var stall = Regex.Match(said, "^stall (.+)$", RegexOptions.Multiline);
+        Assert.True(stall.Success, $"REAPER measured no stall while the note was dragged: {said}");
+        return TimeSpan.FromSeconds(double.Parse(stall.Groups[1].Value, CultureInfo.InvariantCulture));
+    }
+
+    private async Task<(string Input, string Said)> PlayTake(Bridge bridge, string effect, Display display, TakeDrag? drag)
+    {
+        var run = drag is null ? "take" : "drag";
+        var output = Path.Combine(Artefacts, run, bridge.Label);
+        var profile = Path.Combine(Profiles, run, bridge.Label);
         var input = Path.Combine(output, "input.wav");
         var project = Path.Combine(output, "take.rpp");
         var script = Path.Combine(output, "render.lua");
+        var said = Path.Combine(output, "result.txt");
+        var watch = drag is null ? TimeSpan.Zero : drag.Hold + TakePatience / 2;
         Directory.CreateDirectory(output);
         Directory.CreateDirectory(Path.Combine(profile, ".vst3"));
         Directory.CreateDirectory(Path.Combine(profile, ".local", "share", "flatpak", "app"));
@@ -327,6 +348,7 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
             $"--env=CABINET_TAKE_EFFECT={effect}",
             $"--env=CABINET_TAKE_ANALYSIS={TakeAnalysis.TotalSeconds.ToString(CultureInfo.InvariantCulture)}",
             $"--env=CABINET_TAKE_SCAN={TakeScan.TotalSeconds.ToString(CultureInfo.InvariantCulture)}",
+            $"--env=CABINET_TAKE_WATCH={watch.TotalSeconds.ToString(CultureInfo.InvariantCulture)}",
             Reaper,
             "-newinst",
             "-nosplash",
@@ -336,10 +358,13 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         };
 
         ScenarioProcessResult? result = null;
+        var reaper = Run(
+            "dbus-run-session", arguments, display, TakePatience, info => info.Environment["HOME"] = profile);
+        var dragged = drag is null ? Task.CompletedTask : Drag(display, effect, drag, said, reaper);
         try
         {
-            result = await Run(
-                "dbus-run-session", arguments, display, TakePatience, info => info.Environment["HOME"] = profile);
+            await Task.WhenAll(dragged, reaper);
+            result = await reaper;
         }
         catch (TimeoutException)
         {
@@ -348,17 +373,69 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         {
             AwaitScenarioProcessesEnded();
             EndSession();
+            File.WriteAllText(
+                Path.Combine(output, "reaper.log"),
+                reaper.IsCompletedSuccessfully ? reaper.Result.Said : $"REAPER did not quit within {TakePatience}");
         }
 
-        var reaper = result?.Said ?? $"REAPER did not quit within {TakePatience}";
-        File.WriteAllText(Path.Combine(output, "reaper.log"), reaper);
-        var said = File.Exists(Path.Combine(output, "result.txt"))
-            ? File.ReadAllText(Path.Combine(output, "result.txt"))
-            : "";
-        var rendered = Regex.Match(said, "^rendered (.+)$", RegexOptions.Multiline);
-        Assert.True(rendered.Success, $"REAPER rendered no take through {effect}: {said}\n{reaper}");
-        Assert.True(result?.ExitCode == 0, $"REAPER did not quit cleanly: {reaper}");
-        return Take.Compare(input, rendered.Groups[1].Value);
+        var log = result?.Said ?? $"REAPER did not quit within {TakePatience}";
+        var reported = File.Exists(said) ? File.ReadAllText(said) : "";
+        Assert.True(
+            Regex.IsMatch(reported, "^rendered ", RegexOptions.Multiline),
+            $"REAPER rendered no take through {effect}: {reported}\n{log}");
+        Assert.True(result?.ExitCode == 0, $"REAPER did not quit cleanly: {log}");
+        return (input, reported);
+    }
+
+    private async Task Drag(Display display, string effect, TakeDrag drag, string said, Task<ScenarioProcessResult> reaper)
+    {
+        var deadline = DateTime.UtcNow + TakeScan + TakeAnalysis + DragSettle;
+        while (!(File.Exists(said) && File.ReadAllText(said).Contains("watching", StringComparison.Ordinal)))
+        {
+            Assert.True(
+                DateTime.UtcNow < deadline && !reaper.IsCompleted,
+                $"REAPER never analysed the take: {(File.Exists(said) ? File.ReadAllText(said) : "")}");
+            await Task.Delay(SessionTick);
+        }
+
+        var window = (await Xdotool(display, "search", "--name", Regex.Escape(effect))).Split('\n')[0];
+        var editor = (await Xdotool(display, "search", "--name", "yabridge plugin")).Split('\n')[0];
+        await Xdotool(display, "windowactivate", window);
+        await Xdotool(display, "windowraise", window);
+        await Xdotool(display, "mousemove", "0", "0");
+        await Task.Delay(DragHover);
+        var clicks = drag.Clicks.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        for (var at = 0; at < clicks.Length; at += 2)
+        {
+            await Xdotool(display, "mousemove", "--window", editor, clicks[at], clicks[at + 1]);
+            await Task.Delay(DragHover);
+            await Xdotool(display, "click", "1");
+            await Task.Delay(DragHover * 2);
+        }
+
+        var output = Path.GetDirectoryName(said)!;
+        var from = drag.From.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var to = drag.To.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var halfway = from.Zip(to, (start, end) => $"{(int.Parse(start, CultureInfo.InvariantCulture) + int.Parse(end, CultureInfo.InvariantCulture)) / 2}");
+        await Xdotool(display, ["mousemove", "--window", editor, .. from]);
+        await Task.Delay(DragHover);
+        File.WriteAllText(Path.Combine(output, "dragging"), "");
+        await Xdotool(display, "mousedown", "1");
+        await Task.Delay(DragStep);
+        await Xdotool(display, ["mousemove", "--window", editor, .. halfway]);
+        await Task.Delay(DragStep);
+        await Xdotool(display, ["mousemove", "--window", editor, .. to]);
+        await Task.Delay(drag.Hold);
+        await Run("xwd", ["-id", window, "-silent", "-out", Path.Combine(output, "held.xwd")], display, SessionPatience);
+        await Xdotool(display, "mouseup", "1");
+        File.WriteAllText(Path.Combine(output, "released"), "");
+    }
+
+    private async Task<string> Xdotool(Display display, params string[] arguments)
+    {
+        var result = await Run("xdotool", arguments, display, SessionPatience);
+        Assert.True(result.ExitCode == 0, $"xdotool {string.Join(' ', arguments)} failed: {result.Said}");
+        return result.Output.Trim();
     }
 
     private string FlatpakOnlyBus()
@@ -871,6 +948,8 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
 
     private const double SlowHostSeconds = 10;
 }
+
+internal sealed record TakeDrag(string Clicks, string From, string To, TimeSpan Hold);
 
 internal sealed record ScenarioProcessResult(int ExitCode, string Output, string Error)
 {
