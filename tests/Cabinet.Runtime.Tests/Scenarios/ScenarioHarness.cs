@@ -15,6 +15,8 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
     private static readonly TimeSpan InstallPatience = TimeSpan.FromMinutes(20);
     private static readonly TimeSpan ProbePatience = TimeSpan.FromMinutes(8);
     private static readonly TimeSpan Draining = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan SessionPatience = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan SessionTick = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan TakeAnalysis = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan TakeScan = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan TakePatience = TimeSpan.FromMinutes(6);
@@ -342,6 +344,11 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         catch (TimeoutException)
         {
         }
+        finally
+        {
+            AwaitScenarioProcessesEnded();
+            EndSession();
+        }
 
         var reaper = result?.Said ?? $"REAPER did not quit within {TakePatience}";
         File.WriteAllText(Path.Combine(output, "reaper.log"), reaper);
@@ -540,6 +547,32 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
         Host.Discard(socket);
     }
 
+    private void AwaitScenarioProcessesEnded()
+    {
+        var deadline = DateTime.UtcNow + SessionPatience;
+        while (ScenarioProcesses().Count > 0 && DateTime.UtcNow < deadline)
+        {
+            Thread.Sleep(SessionTick);
+        }
+
+        foreach (var pid in ScenarioProcesses().Select(process => int.Parse(process.Split(' ')[0], CultureInfo.InvariantCulture)))
+        {
+            Kill(pid);
+        }
+    }
+
+    private static void Kill(int pid)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(pid);
+            process.Kill();
+        }
+        catch (Exception gone) when (gone is ArgumentException or InvalidOperationException)
+        {
+        }
+    }
+
     public void Dispose()
     {
         if (slot < 0)
@@ -712,13 +745,16 @@ internal sealed class ScenarioHarness(LibraryEntry entry) : IDisposable
 
     private string StillRunning()
     {
-        var running = Directory.GetDirectories("/proc")
+        var running = ScenarioProcesses();
+        return running.Count == 0 ? "none" : string.Join('\n', running);
+    }
+
+    private List<string> ScenarioProcesses() =>
+        Directory.GetDirectories("/proc")
             .Select(entry => (Pid: Path.GetFileName(entry), Environ: ProcFile(entry, "environ"), Cmdline: ProcFile(entry, "cmdline")))
             .Where(process => (process.Environ + process.Cmdline).Contains(Home, StringComparison.Ordinal))
             .Select(process => $"{process.Pid} {process.Cmdline.Replace('\0', ' ').Trim()}")
             .ToList();
-        return running.Count == 0 ? "none" : string.Join('\n', running);
-    }
 
     private static string ProcFile(string entry, string name)
     {
