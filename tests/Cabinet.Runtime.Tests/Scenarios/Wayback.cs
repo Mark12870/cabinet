@@ -47,11 +47,9 @@ internal static class Wayback
         using var _ = saved;
         if (saved.StatusCode == HttpStatusCode.TooManyRequests || (int)saved.StatusCode >= 500)
         {
-            Assert.True(
-                ThisWeek(newest) is not null,
+            return ThisWeek(newest) ?? throw new VendorUnavailableException(
                 $"the Wayback Machine could not capture {url}: its save service answered {(int)saved.StatusCode} "
                 + $"and its replay {replay}, with no capture from this week");
-            return newest!;
         }
 
         Assert.True(

@@ -35,7 +35,7 @@ internal static class Line6
             ["submit"] = "ACCEPT AND DOWNLOAD",
         });
         var link = Regex.Match(accepted, @"href=""(https://line6\.com/getrelease\?[^""]+)""");
-        var md5 = Regex.Match(accepted, @"MD5</th>\s*<td[^>]*>([0-9a-f]{32})<");
+        var md5 = Regex.Match(accepted, @"MD5</dt>\s*<dd>\s*<code>([0-9a-f]{32})<");
         Assert.True(link.Success && md5.Success, $"Line 6 gave no download for {product} {version} after its licence");
 
         var installer = Path.Combine(directory, $"{product} {version}.exe");
@@ -49,8 +49,8 @@ internal static class Line6
     {
         var found = Regex.Match(
             listing,
-            $@"<b>Version {Regex.Escape(version)}</b>(?:(?!software-results).)*?Compatible OS:</b>\s*Windows"
-            + @"(?:(?!software-results).)*?readeula\.html\?rid=(\d+)",
+            $@"Version {Regex.Escape(version)}(?![\d.])(?:(?!<article\b|<li\b).)*?Windows"
+            + @"(?:(?!<article\b|<li\b).)*?readeula\.html\?rid=(\d+)",
             RegexOptions.Singleline);
         Assert.True(found.Success, $"Line 6 lists no Windows release of version {version}");
         return found.Groups[1].Value;
